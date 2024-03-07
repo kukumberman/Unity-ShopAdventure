@@ -1,0 +1,171 @@
+﻿using System;
+using System.Collections.Generic;
+
+public sealed class Inventory
+{
+    public event Action OnItemAdded;
+
+    private IShape _shape;
+    private Grid2D _grid;
+
+    private List<InventoryItem> _items;
+    private InventoryItem[] _cells;
+    private Dictionary<InventoryItem, int[]> _cellsMap;
+
+    public int Width => _shape.Width;
+
+    public int Height => _shape.Height;
+
+    public List<InventoryItem> Items => _items;
+
+    public void Setup(IShape shape)
+    {
+        _shape = shape;
+        _grid = new Grid2D(Width, Height);
+
+        _items = new List<InventoryItem>();
+        _cells = new InventoryItem[Width * Height];
+        _cellsMap = new Dictionary<InventoryItem, int[]>();
+    }
+
+    public bool AddItem(InventoryItemScriptableObject staticItem)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (AddItemWithRotation(staticItem, i))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool AddItemWithRotation(InventoryItemScriptableObject staticItem, int rotation)
+    {
+        for (int y = 0; y < Height; y++)
+        {
+            for (int x = 0; x < Width; x++)
+            {
+                if (AddItemAt(staticItem, x, y, rotation))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool AddItemAt(InventoryItemScriptableObject staticItem, int x, int y, int rotation)
+    {
+        if (CanPlaceAt(staticItem, x, y, rotation))
+        {
+            var dynamicItem = new InventoryItem
+            {
+                Id = Guid.NewGuid().ToString(),
+                StaticItem = staticItem,
+                X = x,
+                Y = y,
+                Rotation = rotation,
+            };
+
+            _items.Add(dynamicItem);
+
+            var indexes = new int[staticItem.TotalSize];
+            PopulateIndexes(dynamicItem, indexes);
+
+            for (int i = 0; i < indexes.Length; i++)
+            {
+                var index = indexes[i];
+                if (index != -1)
+                {
+                    _cells[index] = dynamicItem;
+                }
+            }
+
+            _cellsMap.Add(dynamicItem, indexes);
+
+            OnItemAdded?.Invoke();
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool CanPlaceAt(InventoryItemScriptableObject staticItem, int x, int y, int rotation)
+    {
+        rotation = Math.Abs(rotation);
+        rotation %= 4;
+
+        if (rotation != 0)
+        {
+            throw new NotImplementedException();
+        }
+
+        int count = 0;
+
+        for (int i = 0; i < staticItem.Height; i++)
+        {
+            for (int j = 0; j < staticItem.Width; j++)
+            {
+                var xx = x + j;
+                var yy = y + i;
+
+                if (!_grid.IsInside(xx, yy))
+                {
+                    continue;
+                }
+
+                var index = _grid.GridToIndex(xx, yy);
+
+                if (_cells[index] != null)
+                {
+                    continue;
+                }
+
+                var flag1 = _shape.CellAt(index) == true;
+                var flag2 = _shape.CellAt(index) == staticItem.CellAt(j, i);
+
+                if (flag1 && flag2)
+                {
+                    count += 1;
+                }
+            }
+        }
+
+        if (count == staticItem.OccupiedSize())
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private void PopulateIndexes(InventoryItem dynamicItem, int[] array)
+    {
+        var staticItem = dynamicItem.StaticItem;
+
+        if (staticItem.TotalSize != array.Length)
+        {
+            throw new ArgumentException();
+        }
+
+        var counter = 0;
+
+        for (int i = 0; i < staticItem.Height; i++)
+        {
+            for (int j = 0; j < staticItem.Width; j++)
+            {
+                var xx = dynamicItem.X + j;
+                var yy = dynamicItem.Y + i;
+
+                var index = _grid.GridToIndex(xx, yy);
+                var flag = _shape.CellAt(index) == staticItem.CellAt(j, i);
+
+                array[counter++] = flag ? index : -1;
+            }
+        }
+    }
+}
