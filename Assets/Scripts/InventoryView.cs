@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public sealed class InventoryView : MonoBehaviour
+public sealed class InventoryView : InventoryViewBase
 {
     [SerializeField]
     private UIDocument _document;
@@ -12,12 +12,10 @@ public sealed class InventoryView : MonoBehaviour
     [SerializeField]
     private Sprite _cellSprite;
 
-    private Inventory _inventory;
-
     private VisualElement _cellContentParent;
     private VisualElement _itemsContentParent;
 
-    public void Create(IShape shape)
+    public override void Create(IShape shape)
     {
         var root = new VisualElement();
         root.style.width = new StyleLength(new Length(shape.Width * _cellSize, LengthUnit.Pixel));
@@ -52,24 +50,7 @@ public sealed class InventoryView : MonoBehaviour
         _document.rootVisualElement.Add(root);
     }
 
-    public void Bind(Inventory inventory)
-    {
-        Unbind();
-
-        _inventory = inventory;
-        _inventory.OnCollectionChanged += Inventory_OnCollectionChanged;
-    }
-
-    public void Unbind()
-    {
-        if (_inventory != null)
-        {
-            _inventory.OnCollectionChanged -= Inventory_OnCollectionChanged;
-            _inventory = null;
-        }
-    }
-
-    private void Inventory_OnCollectionChanged()
+    protected override void Inventory_OnCollectionChanged()
     {
         _itemsContentParent.Clear();
 

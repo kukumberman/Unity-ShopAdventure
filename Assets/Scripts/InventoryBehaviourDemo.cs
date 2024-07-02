@@ -6,7 +6,7 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
     private InventoryItemCollectionScriptableObject _itemCollection;
 
     [SerializeField]
-    private InventoryView _view;
+    private InventoryViewBase _view;
 
     [SerializeField]
     private ShapeScriptableObject _shape;
