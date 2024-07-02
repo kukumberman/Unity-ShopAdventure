@@ -342,6 +342,7 @@ MonoBehaviour:
   _itemCollection: {fileID: 11400000, guid: 9d96b42d210c9e349a340fd2fcd4a2cb, type: 2}
   _view: {fileID: 1548469034}
   _shape: {fileID: 11400000, guid: 1f4b3885f7337f94c8853c1c2cf8edc1, type: 2}
+  _rotationIndex: 0
 --- !u!4 &1548469033
 Transform:
   m_ObjectHideFlags: 0

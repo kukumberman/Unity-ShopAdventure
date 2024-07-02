@@ -23,4 +23,14 @@ public sealed class ShapeScriptableObject : ScriptableObject, IShape
     {
         return _shape.CellAt(x, y);
     }
+
+    public void SetCellAt(int index, bool value)
+    {
+        _shape.SetCellAt(index, value);
+    }
+
+    public void SetCellAt(int x, int y, bool value)
+    {
+        _shape.SetCellAt(x, y, value);
+    }
 }

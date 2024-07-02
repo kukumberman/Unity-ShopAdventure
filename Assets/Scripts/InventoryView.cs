@@ -57,19 +57,19 @@ public sealed class InventoryView : MonoBehaviour
         Unbind();
 
         _inventory = inventory;
-        _inventory.OnItemAdded += Inventory_OnItemAdded;
+        _inventory.OnCollectionChanged += Inventory_OnCollectionChanged;
     }
 
     public void Unbind()
     {
         if (_inventory != null)
         {
-            _inventory.OnItemAdded -= Inventory_OnItemAdded;
+            _inventory.OnCollectionChanged -= Inventory_OnCollectionChanged;
             _inventory = null;
         }
     }
 
-    private void Inventory_OnItemAdded()
+    private void Inventory_OnCollectionChanged()
     {
         _itemsContentParent.Clear();
 
@@ -100,20 +100,43 @@ public sealed class InventoryView : MonoBehaviour
 
     private VisualElement CreateItem(InventoryItem dynamicItem)
     {
+        var staticItem = dynamicItem.StaticItem;
+
         var ve = new Image();
 
         ve.style.position = Position.Absolute;
-        ve.style.left = dynamicItem.X * _cellSize;
-        ve.style.top = dynamicItem.Y * _cellSize;
+
+        var angle = dynamicItem.Rotation * 90f;
+        ve.style.rotate = new StyleRotate(new Rotate(new Angle(angle, AngleUnit.Degree)));
+
+        float left = dynamicItem.X * _cellSize;
+        float top = dynamicItem.Y * _cellSize;
+
+        var isRotated = dynamicItem.Rotation % 2 == 1;
+        var differentSize = staticItem.Width != staticItem.Height;
+
+        var requiredOffset = isRotated && differentSize;
+
+        if (requiredOffset)
+        {
+            var halfCellSize = _cellSize * 0.5f;
+
+            left -= halfCellSize;
+            top += halfCellSize;
+        }
+
+        ve.style.left = left;
+        ve.style.top = top;
+
         ve.style.width = new StyleLength(
-            new Length(dynamicItem.StaticItem.Width * _cellSize, LengthUnit.Pixel)
+            new Length(staticItem.Width * _cellSize, LengthUnit.Pixel)
         );
         ve.style.height = new StyleLength(
-            new Length(dynamicItem.StaticItem.Height * _cellSize, LengthUnit.Pixel)
+            new Length(staticItem.Height * _cellSize, LengthUnit.Pixel)
         );
 
         ve.style.backgroundColor = new StyleColor(Color.clear);
-        ve.style.backgroundImage = new StyleBackground(dynamicItem.StaticItem.Sprite);
+        ve.style.backgroundImage = new StyleBackground(staticItem.Sprite);
 
         return ve;
     }

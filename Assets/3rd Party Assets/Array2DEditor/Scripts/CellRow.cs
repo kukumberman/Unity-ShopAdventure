@@ -39,6 +39,11 @@ namespace Array2DEditor
         [UsedImplicitly]
         protected CellRow() { }
 
+        public CellRow(int size)
+        {
+            row = new T[size];
+        }
+
         public T this[int i]
         {
             get => row[i];

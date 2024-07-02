@@ -8,7 +8,11 @@ namespace Array2DEditor
     [Serializable]
     public abstract class Array2D<T> : IEnumerable<T>, ICloneable
     {
-        public Vector2Int GridSize => gridSize;
+        public Vector2Int GridSize
+        {
+            get => gridSize;
+            set => gridSize = value;
+        }
 
         [SerializeField]
         private Vector2Int gridSize = Vector2Int.one * Consts.defaultGridSize;

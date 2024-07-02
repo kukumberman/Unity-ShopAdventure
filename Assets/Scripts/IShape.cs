@@ -7,4 +7,8 @@
     bool CellAt(int index);
 
     bool CellAt(int x, int y);
+
+    void SetCellAt(int index, bool value);
+
+    void SetCellAt(int x, int y, bool value);
 }

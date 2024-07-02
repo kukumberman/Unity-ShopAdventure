@@ -9,4 +9,13 @@ using UnityEngine;
 public sealed class InventoryItemCollectionScriptableObject : ScriptableObject
 {
     public List<InventoryItemScriptableObject> Items;
+
+    public void Create()
+    {
+        for (int i = 0; i < Items.Count; i++)
+        {
+            var item = Items[i];
+            item.CreatedRotatedShapes();
+        }
+    }
 }

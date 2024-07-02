@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public sealed class Inventory
 {
+    public event Action OnCollectionChanged;
     public event Action OnItemAdded;
 
     private IShape _shape;
@@ -23,9 +24,14 @@ public sealed class Inventory
         _shape = shape;
         _grid = new Grid2D(Width, Height);
 
-        _items = new List<InventoryItem>();
-        _cells = new InventoryItem[Width * Height];
-        _cellsMap = new Dictionary<InventoryItem, int[]>();
+        ClearInternal();
+    }
+
+    public void Clear()
+    {
+        ClearInternal();
+
+        OnCollectionChanged?.Invoke();
     }
 
     public bool AddItem(InventoryItemScriptableObject staticItem)
@@ -41,7 +47,7 @@ public sealed class Inventory
         return false;
     }
 
-    private bool AddItemWithRotation(InventoryItemScriptableObject staticItem, int rotation)
+    public bool AddItemWithRotation(InventoryItemScriptableObject staticItem, int rotation)
     {
         for (int y = 0; y < Height; y++)
         {
@@ -88,6 +94,8 @@ public sealed class Inventory
 
             OnItemAdded?.Invoke();
 
+            OnCollectionChanged?.Invoke();
+
             return true;
         }
 
@@ -99,16 +107,13 @@ public sealed class Inventory
         rotation = Math.Abs(rotation);
         rotation %= 4;
 
-        if (rotation != 0)
-        {
-            throw new NotImplementedException();
-        }
+        var shape = staticItem.GetRotatedShape(rotation);
 
         int count = 0;
 
-        for (int i = 0; i < staticItem.Height; i++)
+        for (int i = 0; i < shape.Height; i++)
         {
-            for (int j = 0; j < staticItem.Width; j++)
+            for (int j = 0; j < shape.Width; j++)
             {
                 var xx = x + j;
                 var yy = y + i;
@@ -126,7 +131,7 @@ public sealed class Inventory
                 }
 
                 var flag1 = _shape.CellAt(index) == true;
-                var flag2 = _shape.CellAt(index) == staticItem.CellAt(j, i);
+                var flag2 = _shape.CellAt(index) == shape.CellAt(j, i);
 
                 if (flag1 && flag2)
                 {
@@ -152,20 +157,29 @@ public sealed class Inventory
             throw new ArgumentException();
         }
 
+        var shape = staticItem.GetRotatedShape(dynamicItem.Rotation);
+
         var counter = 0;
 
-        for (int i = 0; i < staticItem.Height; i++)
+        for (int i = 0; i < shape.Height; i++)
         {
-            for (int j = 0; j < staticItem.Width; j++)
+            for (int j = 0; j < shape.Width; j++)
             {
                 var xx = dynamicItem.X + j;
                 var yy = dynamicItem.Y + i;
 
                 var index = _grid.GridToIndex(xx, yy);
-                var flag = _shape.CellAt(index) == staticItem.CellAt(j, i);
+                var flag = _shape.CellAt(index) == shape.CellAt(j, i);
 
                 array[counter++] = flag ? index : -1;
             }
         }
+    }
+
+    private void ClearInternal()
+    {
+        _items = new List<InventoryItem>();
+        _cells = new InventoryItem[Width * Height];
+        _cellsMap = new Dictionary<InventoryItem, int[]>();
     }
 }

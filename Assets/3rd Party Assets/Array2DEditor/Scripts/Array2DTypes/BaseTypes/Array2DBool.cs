@@ -20,6 +20,16 @@ namespace Array2DEditor
         {
             return new Array2DBool() { cells = cells.Select(r => new CellRowBool(r)).ToArray() };
         }
+
+        public void Reset()
+        {
+            cells = new CellRowBool[GridSize.y];
+
+            for (int i = 0; i < cells.Length; i++)
+            {
+                cells[i] = new CellRowBool(GridSize.x);
+            }
+        }
     }
 
     [System.Serializable]
@@ -32,5 +42,8 @@ namespace Array2DEditor
         /// <inheritdoc/>
         public CellRowBool(CellRow<bool> row)
             : base(row) { }
+
+        public CellRowBool(int size)
+            : base(size) { }
     }
 }
