@@ -222,6 +222,11 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
             _triangleBuffer.Add(triangleOffset + meshTriangles[j]);
         }
 
+        for (int j = 0; j < meshNormals.Length; j++)
+        {
+            meshNormals[j] = matrix.MultiplyVector(meshNormals[j]);
+        }
+
         _uvBuffer.AddRange(meshUvs);
         _normalBuffer.AddRange(meshNormals);
     }
