@@ -20,6 +20,15 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
     [SerializeField]
     private Transform _tileStorage;
 
+    [SerializeField]
+    private Material _material;
+
+    [SerializeField]
+    private bool _combineMeshes;
+
+    [SerializeField]
+    private MeshFilter _combinedMeshFilter;
+
     private Dictionary<string, GameObject> _idToTilePrefab = new();
 
     private IShape _shape;
@@ -28,7 +37,14 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
 
     private string[] _strArray = new string[4];
 
+    private List<KeyValuePair<string, Vector2Int>> _contourIds;
+
     private GameObject _contourContent;
+
+    private List<Vector3> _vertexBuffer;
+    private List<int> _triangleBuffer;
+    private List<Vector2> _uvBuffer;
+    private List<Vector3> _normalBuffer;
 
     public void Create(IShape shape)
     {
@@ -74,8 +90,7 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
 
     private void CreateContour()
     {
-        _contourContent = new GameObject();
-        _contourContent.transform.SetParent(transform);
+        _contourIds = new();
 
         for (int y = 0; y < _shapeInflated.Height - 1; y++)
         {
@@ -85,8 +100,27 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
 
                 var id = CreateIdAtPosition(origin);
 
-                TryCreateObjectById(id, origin);
+                if (_idToTilePrefab.ContainsKey(id))
+                {
+                    var kvp = new KeyValuePair<string, Vector2Int>(id, origin);
+                    _contourIds.Add(kvp);
+                }
             }
+        }
+
+        if (_combineMeshes)
+        {
+            _vertexBuffer = new();
+            _triangleBuffer = new();
+            _uvBuffer = new();
+            _normalBuffer = new();
+
+            var mesh = CreateContourCombinedMesh();
+            _combinedMeshFilter.sharedMesh = mesh;
+        }
+        else
+        {
+            CreateContourPerObject();
         }
     }
 
@@ -119,5 +153,76 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
         instance.name = id;
 
         instance.transform.SetParent(_contourContent.transform);
+
+        var meshRenderer = instance.GetComponentInChildren<MeshRenderer>();
+
+        meshRenderer.sharedMaterial = _material;
+    }
+
+    private void CreateContourPerObject()
+    {
+        _contourContent = new GameObject();
+        _contourContent.transform.SetParent(transform);
+
+        for (int i = 0; i < _contourIds.Count; i++)
+        {
+            var kvp = _contourIds[i];
+
+            TryCreateObjectById(kvp.Key, kvp.Value);
+        }
+    }
+
+    private Mesh CreateContourCombinedMesh()
+    {
+        for (int i = 0; i < _contourIds.Count; i++)
+        {
+            var kvp = _contourIds[i];
+            AppendToBuffer(kvp.Key, kvp.Value);
+        }
+
+        var mesh = new Mesh();
+
+        mesh.vertices = _vertexBuffer.ToArray();
+        mesh.triangles = _triangleBuffer.ToArray();
+        mesh.uv = _uvBuffer.ToArray();
+        mesh.normals = _normalBuffer.ToArray();
+
+        return mesh;
+    }
+
+    private void AppendToBuffer(string id, Vector2Int gridPosition)
+    {
+        var worldPosition = FuncGridToWorld(gridPosition);
+
+        var prefab = _idToTilePrefab[id];
+        var meshFilter = prefab.GetComponentInChildren<MeshFilter>();
+
+        var matrix = meshFilter.transform.localToWorldMatrix;
+
+        var originalMesh = meshFilter.mesh;
+
+        var meshVertices = originalMesh.vertices;
+        var meshTriangles = originalMesh.triangles;
+        var meshUvs = originalMesh.uv;
+        var meshNormals = originalMesh.normals;
+
+        var triangleOffset = _vertexBuffer.Count;
+
+        for (int j = 0; j < meshVertices.Length; j++)
+        {
+            var vertex = meshVertices[j];
+            vertex = matrix.MultiplyVector(vertex);
+            vertex += worldPosition;
+
+            _vertexBuffer.Add(vertex);
+        }
+
+        for (int j = 0; j < meshTriangles.Length; j++)
+        {
+            _triangleBuffer.Add(triangleOffset + meshTriangles[j]);
+        }
+
+        _uvBuffer.AddRange(meshUvs);
+        _normalBuffer.AddRange(meshNormals);
     }
 }
