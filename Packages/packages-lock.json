@@ -135,6 +135,25 @@
       },
       "url": "https://packages.unity.com"
     },
+    "com.vrmc.gltf": {
+      "version": "https://github.com/vrm-c/UniVRM.git?path=/Assets/UniGLTF",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.vrmc.vrmshaders": "0.124.1",
+        "com.unity.modules.animation": "1.0.0"
+      },
+      "hash": "8b1dd9602c8d2aafb7239be7f39ca5f377dc0c0d"
+    },
+    "com.vrmc.vrmshaders": {
+      "version": "https://github.com/vrm-c/UniVRM.git?path=/Assets/VRMShaders",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.modules.imageconversion": "1.0.0"
+      },
+      "hash": "8b1dd9602c8d2aafb7239be7f39ca5f377dc0c0d"
+    },
     "com.unity.modules.ai": {
       "version": "1.0.0",
       "depth": 0,
