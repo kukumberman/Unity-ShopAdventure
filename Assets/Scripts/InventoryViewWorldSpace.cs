@@ -153,6 +153,18 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
         var snapPosition = position;
         snapPosition -= center;
 
+        var offset = -cellSize * 0.5f;
+
+        if (_gridPlacement.GridSize.x % 2 == 0)
+        {
+            snapPosition.x += offset;
+        }
+
+        if (_gridPlacement.GridSize.y % 2 == 0)
+        {
+            snapPosition.z += offset;
+        }
+
         var contentParentWorldPosition = _origin.position;
         snapPosition -= contentParentWorldPosition;
 
