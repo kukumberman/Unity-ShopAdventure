@@ -11,6 +11,10 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
     [SerializeField]
     private ShapeScriptableObject _shape;
 
+    [AssetPreview]
+    [SerializeField]
+    private Sprite _shapeSprite;
+
     [SerializeField]
     [Range(0, 3)]
     private int _rotationIndex;
@@ -27,6 +31,12 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
 
     private void Start()
     {
+        if (_shapeSprite != null)
+        {
+            _shape = ScriptableObject.CreateInstance<ShapeScriptableObject>();
+            _shape.CreateFromSprite(_shapeSprite);
+        }
+
         _itemCollection.Create();
 
         _view.Create(_shape);

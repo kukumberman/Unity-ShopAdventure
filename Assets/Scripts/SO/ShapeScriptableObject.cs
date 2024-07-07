@@ -33,4 +33,30 @@ public sealed class ShapeScriptableObject : ScriptableObject, IShape
     {
         _shape.SetCellAt(x, y, value);
     }
+
+    public void CreateFromSprite(Sprite sprite)
+    {
+        var rect = sprite.rect;
+
+        var x = (int)rect.x;
+        var y = (int)rect.y;
+        var width = (int)rect.width;
+        var height = (int)rect.height;
+
+        var pixels = sprite.texture.GetPixels(x, y, width, height);
+
+        _shape = new RawShape();
+        _shape.Resize(width, height);
+
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            var xx = i % width;
+            var yy = i / width;
+
+            yy = height - 1 - yy;
+
+            var solid = pixels[i] == Color.white;
+            _shape.SetCellAt(xx, yy, solid);
+        }
+    }
 }
