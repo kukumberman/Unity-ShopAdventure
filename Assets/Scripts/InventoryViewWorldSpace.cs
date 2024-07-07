@@ -2,13 +2,7 @@ using UnityEngine;
 
 public sealed class InventoryViewWorldSpace : InventoryViewBase
 {
-    private const bool kInverseVertically = true;
-
-    [SerializeField]
-    private GameObject _floorCellPrefab;
-
-    [SerializeField]
-    private Transform _floorCellContentParent;
+    public const bool kInverseVertically = true;
 
     [SerializeField]
     private GameObject _cubeCellPrefab;
@@ -18,6 +12,14 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
 
     [SerializeField]
     private GridPlacement _gridPlacement;
+
+    [SerializeField]
+    private FloorCellGeneratorBehaviour _floorCellGenerator;
+
+    [SerializeField]
+    private ShapeMeshGeneratorBehaviour _shapeMeshGenerator;
+
+    private Transform _origin;
 
     private Vector2Int _cellPosition;
 
@@ -44,39 +46,22 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
         }
     }
 
-    private void OnDrawGizmos()
-    {
-        if (Application.isPlaying)
-        {
-            var position = _floorCellContentParent.position;
-
-            var center2d = _gridPlacement.GetCenter();
-            var offset = new Vector3(center2d.x, 0, center2d.y);
-
-            var totalSize2d = _gridPlacement.GetTotalSize();
-            var size = new Vector3(totalSize2d.x, 0, totalSize2d.y);
-
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireCube(position + offset, size);
-        }
-    }
-
     public override void Create(IShape shape)
     {
         _gridPlacement.GridSize.x = shape.Width;
         _gridPlacement.GridSize.y = shape.Height;
 
-        for (int y = 0; y < shape.Height; y++)
+        if (_floorCellGenerator != null)
         {
-            for (int x = 0; x < shape.Width; x++)
-            {
-                if (shape.CellAt(x, y))
-                {
-                    var cell = CreateFloorCell(x, y);
-
-                    cell.transform.SetParent(_floorCellContentParent, false);
-                }
-            }
+            _floorCellGenerator.Init(_gridPlacement);
+            _floorCellGenerator.Generate(shape);
+            _origin = _floorCellGenerator.transform;
+        }
+        else if (_shapeMeshGenerator != null)
+        {
+            _shapeMeshGenerator.Shape = shape;
+            _shapeMeshGenerator.GenerateAndApply();
+            _origin = _shapeMeshGenerator.transform;
         }
     }
 
@@ -97,19 +82,6 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
             var item = CreateItem(dynamicItem);
             item.transform.SetParent(_itemsContentParent);
         }
-    }
-
-    private GameObject CreateFloorCell(int x, int y)
-    {
-        var gridY = kInverseVertically ? (_gridPlacement.GridSize.y - 1 - y) : y;
-
-        var position2d = _gridPlacement.GetPosition(x, gridY);
-        var position = new Vector3(position2d.x, 0, position2d.y);
-
-        var cell = Instantiate(_floorCellPrefab, position, Quaternion.identity);
-        cell.name = $"{x}:{y}";
-
-        return cell;
     }
 
     private GameObject CreateItem(InventoryItem dynamicItem)
@@ -181,7 +153,7 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
         var snapPosition = position;
         snapPosition -= center;
 
-        var contentParentWorldPosition = _floorCellContentParent.position;
+        var contentParentWorldPosition = _origin.position;
         snapPosition -= contentParentWorldPosition;
 
         snapPosition.x = Mathf.Round(snapPosition.x / cellSize) * cellSize;
@@ -190,7 +162,7 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
 
         snapPosition += contentParentWorldPosition;
 
-        var localPosition = _floorCellContentParent.InverseTransformPoint(snapPosition);
+        var localPosition = _origin.InverseTransformPoint(snapPosition);
 
         var gridPosition = Vector2Int.zero;
         gridPosition.x = Mathf.FloorToInt(localPosition.x / cellSize);
@@ -221,7 +193,7 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
         position.x -= cellHalfSize;
         position.z += cellHalfSize;
 
-        position += _floorCellContentParent.transform.position;
+        position += _origin.position;
 
         return position;
     }
