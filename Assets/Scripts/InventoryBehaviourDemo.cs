@@ -16,6 +16,9 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
     private Sprite _shapeSprite;
 
     [SerializeField]
+    private BuildingSpawnerBehaviour _buildingSpawner;
+
+    [SerializeField]
     [Range(0, 3)]
     private int _rotationIndex;
 
@@ -45,6 +48,8 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
         _view.Bind(_inventory);
 
         _view.Create(_shape);
+
+        _buildingSpawner.Spawn(_itemCollection);
     }
 
     private void Update()

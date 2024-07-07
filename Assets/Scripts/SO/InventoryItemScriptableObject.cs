@@ -14,6 +14,9 @@ public sealed class InventoryItemScriptableObject : ScriptableObject
     private Sprite _sprite;
 
     [SerializeField]
+    private GameObject _prefab;
+
+    [SerializeField]
     private RawShape _shape;
 
     private RawShape[] _shapesWithRotation;
@@ -21,6 +24,8 @@ public sealed class InventoryItemScriptableObject : ScriptableObject
     public string Id => _id;
 
     public Sprite Sprite => _sprite;
+
+    public GameObject Prefab => _prefab;
 
     public int Width => _shape.Width;
 

@@ -26,30 +26,9 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
 
     private Transform _origin;
 
-    private Vector2Int _cellPosition;
+    public float CellSize => _gridPlacement.ChunkSize;
 
-    private System.Random _random;
-
-    private void Update()
-    {
-        var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-
-        var plane = new Plane(Vector3.up, Vector3.zero);
-
-        if (plane.Raycast(ray, out var distance))
-        {
-            var point = ray.GetPoint(distance);
-
-            _cellPosition = WorldPositionToGrid(point);
-
-            // test
-            //if (_itemsContentParent.childCount > 0)
-            //{
-            //    var child = _itemsContentParent.GetChild(0);
-            //    child.transform.position = GridPositionToWorld(_cellPosition);
-            //}
-        }
-    }
+    //private System.Random _random;
 
     private void OnDrawGizmos()
     {
@@ -116,6 +95,7 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
 
     protected override void Inventory_OnCollectionChanged()
     {
+        /*
         for (int i = _itemsContentParent.childCount - 1; i >= 0; i--)
         {
             var child = _itemsContentParent.GetChild(i);
@@ -131,8 +111,10 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
             var item = CreateItem(dynamicItem);
             item.transform.SetParent(_itemsContentParent);
         }
+        */
     }
 
+    /*
     private GameObject CreateItem(InventoryItem dynamicItem)
     {
         var container = new GameObject();
@@ -191,8 +173,9 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
             }
         }
     }
+    */
 
-    private Vector2Int WorldPositionToGrid(Vector3 position)
+    public Vector2Int WorldPositionToGrid(Vector3 position)
     {
         var cellSize = _gridPlacement.ChunkSize;
 
@@ -242,7 +225,7 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
         return gridPosition;
     }
 
-    private Vector3 GridPositionToWorld(Vector2Int gridPosition)
+    public Vector3 GridPositionToWorld(Vector2Int gridPosition)
     {
         var gridY = kInverseVertically ? _inventory.Height - 1 - gridPosition.y : gridPosition.y;
 
