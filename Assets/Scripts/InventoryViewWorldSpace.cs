@@ -19,6 +19,11 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
     [SerializeField]
     private ShapeMeshGeneratorBehaviour _shapeMeshGenerator;
 
+    [SerializeField]
+    private TileContourGeneratorBehaviour _tileCountourGenerator;
+
+    private IShape _shape;
+
     private Transform _origin;
 
     private Vector2Int _cellPosition;
@@ -46,8 +51,46 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
         }
     }
 
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        if (_shape == null)
+        {
+            return;
+        }
+
+        var radius = _gridPlacement.ChunkSize * 0.5f;
+        radius *= 0.5f;
+
+        var offset = _origin.position;
+
+        for (int y = 0; y < _shape.Height; y++)
+        {
+            for (int x = 0; x < _shape.Width; x++)
+            {
+                var gridY = kInverseVertically ? (_gridPlacement.GridSize.y - 1 - y) : y;
+
+                var position2d = _gridPlacement.GetPosition(x, gridY);
+                var position = new Vector3(position2d.x, 0, position2d.y);
+
+                position += offset;
+
+                var solid = _shape.CellAt(x, y);
+
+                Gizmos.color = solid ? Color.green : Color.red;
+                Gizmos.DrawWireSphere(position, radius);
+            }
+        }
+    }
+
     public override void Create(IShape shape)
     {
+        _shape = shape;
+
         _gridPlacement.GridSize.x = shape.Width;
         _gridPlacement.GridSize.y = shape.Height;
 
@@ -62,6 +105,12 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
             _shapeMeshGenerator.Shape = shape;
             _shapeMeshGenerator.GenerateAndApply();
             _origin = _shapeMeshGenerator.transform;
+        }
+
+        if (_tileCountourGenerator != null)
+        {
+            _tileCountourGenerator.FuncGridToWorld = GridPositionToWorld;
+            _tileCountourGenerator.Create(shape);
         }
     }
 

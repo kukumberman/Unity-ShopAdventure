@@ -39,12 +39,12 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
 
         _itemCollection.Create();
 
-        _view.Create(_shape);
-
         _inventory = new Inventory();
         _inventory.Setup(_shape);
 
         _view.Bind(_inventory);
+
+        _view.Create(_shape);
     }
 
     private void Update()

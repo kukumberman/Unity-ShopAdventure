@@ -59,4 +59,9 @@ public sealed class ShapeScriptableObject : ScriptableObject, IShape
             _shape.SetCellAt(xx, yy, solid);
         }
     }
+
+    public void SetShape(RawShape shape)
+    {
+        _shape = shape;
+    }
 }
