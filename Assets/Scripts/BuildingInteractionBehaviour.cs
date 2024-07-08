@@ -46,7 +46,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Mouse1))
             {
                 _draggedBuilding.RotationIndex += 1;
-                SetBuildingRotationAngle(_draggedBuilding);
+                _draggedBuilding.TweenRotate();
             }
 
             HandleMouseMovement();
@@ -133,10 +133,9 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private void HandleMouseMovement()
     {
-        var cellSize = _inventoryView.CellSize;
-        var cellHalfSize = cellSize * 0.5f;
+        var positionChanged = false;
 
-        var position = _draggedBuilding.transform.position;
+        var position = Vector3.zero;
         position.x = _planeRaycastPoint.x;
         position.z = _planeRaycastPoint.z;
 
@@ -145,18 +144,15 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         if (_mouseGridPosition != _previousMouseGridPosition)
         {
             _previousMouseGridPosition = _mouseGridPosition;
-
-            //Debug.Log("position changed, todo: tween");
+            positionChanged = true;
         }
 
-        var snappedPosition = _inventoryView.GridPositionToWorld(_mouseGridPosition);
-
-        snappedPosition.x += cellHalfSize;
-        snappedPosition.z -= cellHalfSize;
-
-        snappedPosition.y = position.y;
-
-        _draggedBuilding.transform.position = snappedPosition;
+        if (positionChanged)
+        {
+            var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
+            snappedPosition.y = _planePosition.y + _verticalOffset;
+            _draggedBuilding.TweenSnapPosition(snappedPosition);
+        }
 
         _shapeTopLeftGridPosition = _mouseGridPosition - _draggedBuilding.Pivot;
 
@@ -166,6 +162,19 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             _shapeTopLeftGridPosition.y,
             _draggedBuilding.RotationIndex
         );
+    }
+
+    private Vector3 GetSnappedPositionXZ(Vector2Int gridPosition)
+    {
+        var cellSize = _inventoryView.CellSize;
+        var cellHalfSize = cellSize * 0.5f;
+
+        var snappedPosition = _inventoryView.GridPositionToWorld(gridPosition);
+
+        snappedPosition.x += cellHalfSize;
+        snappedPosition.z -= cellHalfSize;
+
+        return snappedPosition;
     }
 
     private void SetCurrentInteraction(BuildingObjectBehaviour building)
@@ -200,28 +209,25 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private void OnSelect(BuildingObjectBehaviour building)
     {
-        var y = _planePosition.y + _verticalOffset;
-        SetBuildingVerticalPosition(building, y);
+        var gridPosition = _inventoryView.WorldPositionToGrid(building.WorldPosition);
+
+        _mouseGridPosition = gridPosition;
+        _previousMouseGridPosition = gridPosition;
+
+        var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
+        snappedPosition.y = _planePosition.y + _verticalOffset;
+
+        building.TweenSnapPosition(snappedPosition);
     }
 
     private void OnDeselect(BuildingObjectBehaviour building)
     {
-        SetBuildingVerticalPosition(building, _planePosition.y);
+        var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
+        snappedPosition.y = _planePosition.y;
+
+        building.TweenSnapPosition(snappedPosition);
 
         _mouseGridPosition = Vector2Int.zero;
         _previousMouseGridPosition = Vector2Int.zero;
-    }
-
-    private void SetBuildingVerticalPosition(BuildingObjectBehaviour building, float y)
-    {
-        var position = building.transform.position;
-        position.y = y;
-        building.transform.position = position;
-    }
-
-    private void SetBuildingRotationAngle(BuildingObjectBehaviour building)
-    {
-        var angle = building.RotationIndex * 90f;
-        building.transform.rotation = Quaternion.AngleAxis(angle, Vector3.up);
     }
 }
