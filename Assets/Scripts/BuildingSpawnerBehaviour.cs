@@ -27,6 +27,11 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
             var instance = Instantiate(staticItem.Prefab, parent);
 
             instance.transform.position = position;
+
+            var building = instance.GetComponent<BuildingObjectBehaviour>();
+            building.StaticItem = itemCollection.Items[i];
+            building.DynamicItemId = null;
+            building.CreatePivots();
         }
     }
 }

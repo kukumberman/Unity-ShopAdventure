@@ -34,6 +34,18 @@ public sealed class Inventory
         OnCollectionChanged?.Invoke();
     }
 
+    public InventoryItem ItemAt(int x, int y)
+    {
+        var index = _grid.GridToIndex(x, y);
+
+        if (index >= 0 && index < _cells.Length)
+        {
+            return _cells[index];
+        }
+
+        return null;
+    }
+
     public bool AddItem(InventoryItemScriptableObject staticItem)
     {
         for (int i = 0; i < 4; i++)
@@ -53,7 +65,7 @@ public sealed class Inventory
         {
             for (int x = 0; x < Width; x++)
             {
-                if (AddItemAt(staticItem, x, y, rotation))
+                if (AddItemAt(staticItem, x, y, rotation, out var _))
                 {
                     return true;
                 }
@@ -63,8 +75,18 @@ public sealed class Inventory
         return false;
     }
 
-    private bool AddItemAt(InventoryItemScriptableObject staticItem, int x, int y, int rotation)
+    public bool AddItemAt(
+        InventoryItemScriptableObject staticItem,
+        int x,
+        int y,
+        int rotation,
+        out InventoryItem addedItem
+    )
     {
+        addedItem = null;
+
+        rotation = RotationSafeIndex(rotation);
+
         if (CanPlaceAt(staticItem, x, y, rotation))
         {
             var dynamicItem = new InventoryItem
@@ -96,16 +118,17 @@ public sealed class Inventory
 
             OnCollectionChanged?.Invoke();
 
+            addedItem = dynamicItem;
+
             return true;
         }
 
         return false;
     }
 
-    private bool CanPlaceAt(InventoryItemScriptableObject staticItem, int x, int y, int rotation)
+    public bool CanPlaceAt(InventoryItemScriptableObject staticItem, int x, int y, int rotation)
     {
-        rotation = Math.Abs(rotation);
-        rotation %= 4;
+        rotation = RotationSafeIndex(rotation);
 
         var shape = staticItem.GetRotatedShape(rotation);
 
@@ -148,6 +171,33 @@ public sealed class Inventory
         return false;
     }
 
+    public bool RemoveItemById(string id)
+    {
+        var dynamicItem = _items.Find(item => item.Id == id);
+
+        if (dynamicItem == null)
+        {
+            return false;
+        }
+
+        if (!_cellsMap.Remove(dynamicItem, out var indexes))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < indexes.Length; i++)
+        {
+            var index = indexes[i];
+
+            if (index != -1)
+            {
+                _cells[index] = null;
+            }
+        }
+
+        return true;
+    }
+
     private void PopulateIndexes(InventoryItem dynamicItem, int[] array)
     {
         var staticItem = dynamicItem.StaticItem;
@@ -181,5 +231,19 @@ public sealed class Inventory
         _items = new List<InventoryItem>();
         _cells = new InventoryItem[Width * Height];
         _cellsMap = new Dictionary<InventoryItem, int[]>();
+    }
+
+    public static int RotationSafeIndex(int index)
+    {
+        const int length = 4;
+
+        index %= length;
+
+        if (index < 0)
+        {
+            index += length;
+        }
+
+        return index;
     }
 }

@@ -15,8 +15,12 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     private Plane _plane;
     private Vector3 _planeRaycastPoint;
 
-    private Vector2Int _gridPosition;
-    private Vector2Int _previousGridPosition;
+    private Vector2Int _mouseGridPosition;
+    private Vector2Int _previousMouseGridPosition;
+
+    private Vector2Int _shapeTopLeftGridPosition;
+
+    private bool _canPlace;
 
     private void Start()
     {
@@ -41,7 +45,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         {
             if (Input.GetKeyDown(KeyCode.Mouse1))
             {
-                Debug.Log("todo: rotate building");
+                _draggedBuilding.RotationIndex += 1;
+                SetBuildingRotationAngle(_draggedBuilding);
             }
 
             HandleMouseMovement();
@@ -80,19 +85,49 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         {
             _draggedBuilding = _currentBuilding;
 
+            if (_draggedBuilding.DynamicItemId != null)
+            {
+                var removed = _inventoryView.Inventory.RemoveItemById(
+                    _draggedBuilding.DynamicItemId
+                );
+
+                Debug.Assert(removed, "Failed to remove item (this should never happen)");
+
+                _draggedBuilding.DynamicItemId = null;
+            }
+
             OnSelect(_draggedBuilding);
 
             Debug.Log("selected");
         }
         else if (_draggedBuilding != null)
         {
-            // todo: try add to inventory
+            if (_canPlace)
+            {
+                var placed = _inventoryView.Inventory.AddItemAt(
+                    _draggedBuilding.StaticItem,
+                    _shapeTopLeftGridPosition.x,
+                    _shapeTopLeftGridPosition.y,
+                    _draggedBuilding.RotationIndex,
+                    out var addedItem
+                );
 
-            OnDeselect(_draggedBuilding);
+                Debug.Assert(placed, "Failed to place item (this should never happen)");
 
-            _draggedBuilding = null;
+                _draggedBuilding.DynamicItemId = addedItem.Id;
 
-            Debug.Log("deselected");
+                OnDeselect(_draggedBuilding);
+
+                _draggedBuilding = null;
+
+                Debug.Log("deselected");
+            }
+            else
+            {
+                Debug.Log(
+                    "todo: deselect when outside of floor polygon or cannot place over existing building"
+                );
+            }
         }
     }
 
@@ -105,31 +140,32 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         position.x = _planeRaycastPoint.x;
         position.z = _planeRaycastPoint.z;
 
-        _gridPosition = _inventoryView.WorldPositionToGrid(position);
+        _mouseGridPosition = _inventoryView.WorldPositionToGrid(position);
 
-        if (_gridPosition != _previousGridPosition)
+        if (_mouseGridPosition != _previousMouseGridPosition)
         {
-            _previousGridPosition = _gridPosition;
+            _previousMouseGridPosition = _mouseGridPosition;
 
             //Debug.Log("position changed, todo: tween");
         }
 
-        var snappedPosition = _inventoryView.GridPositionToWorld(_gridPosition);
+        var snappedPosition = _inventoryView.GridPositionToWorld(_mouseGridPosition);
 
         snappedPosition.x += cellHalfSize;
         snappedPosition.z -= cellHalfSize;
 
-        var offset = new Vector3(
-            _draggedBuilding.Pivot.x * cellSize,
-            0,
-            -1 * _draggedBuilding.Pivot.y * cellSize
-        );
-
-        snappedPosition += offset;
-
         snappedPosition.y = position.y;
 
         _draggedBuilding.transform.position = snappedPosition;
+
+        _shapeTopLeftGridPosition = _mouseGridPosition - _draggedBuilding.Pivot;
+
+        _canPlace = _inventoryView.Inventory.CanPlaceAt(
+            _draggedBuilding.StaticItem,
+            _shapeTopLeftGridPosition.x,
+            _shapeTopLeftGridPosition.y,
+            _draggedBuilding.RotationIndex
+        );
     }
 
     private void SetCurrentInteraction(BuildingObjectBehaviour building)
@@ -172,8 +208,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     {
         SetBuildingVerticalPosition(building, _planePosition.y);
 
-        _gridPosition = Vector2Int.zero;
-        _previousGridPosition = Vector2Int.zero;
+        _mouseGridPosition = Vector2Int.zero;
+        _previousMouseGridPosition = Vector2Int.zero;
     }
 
     private void SetBuildingVerticalPosition(BuildingObjectBehaviour building, float y)
@@ -181,5 +217,11 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         var position = building.transform.position;
         position.y = y;
         building.transform.position = position;
+    }
+
+    private void SetBuildingRotationAngle(BuildingObjectBehaviour building)
+    {
+        var angle = building.RotationIndex * 90f;
+        building.transform.rotation = Quaternion.AngleAxis(angle, Vector3.up);
     }
 }

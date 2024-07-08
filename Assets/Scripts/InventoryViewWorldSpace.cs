@@ -28,6 +28,8 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
 
     public float CellSize => _gridPlacement.ChunkSize;
 
+    public Inventory Inventory => _inventory;
+
     //private System.Random _random;
 
     private void OnDrawGizmos()
@@ -62,6 +64,23 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
 
                 Gizmos.color = solid ? Color.green : Color.red;
                 Gizmos.DrawWireSphere(position, radius);
+
+                var item = _inventory.ItemAt(x, y);
+
+                if (item != null)
+                {
+                    var magic = 25;
+
+                    var hashCode = item.Id.GetHashCode();
+                    hashCode = Mathf.Abs(hashCode);
+                    hashCode %= magic;
+
+                    var hue01 = (float)hashCode / magic;
+                    var color = Color.HSVToRGB(hue01, 1, 1);
+
+                    Gizmos.color = color;
+                    Gizmos.DrawSphere(position, radius);
+                }
             }
         }
     }
