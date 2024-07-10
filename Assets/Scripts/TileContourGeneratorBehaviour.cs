@@ -116,7 +116,15 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
             _normalBuffer = new();
 
             var mesh = CreateContourCombinedMesh();
+
+            mesh.name = nameof(TileContourGeneratorBehaviour) + ".CombinedMesh";
+
             _combinedMeshFilter.sharedMesh = mesh;
+
+            if (_combinedMeshFilter.TryGetComponent<MeshCollider>(out var meshCollider))
+            {
+                meshCollider.sharedMesh = mesh;
+            }
         }
         else
         {

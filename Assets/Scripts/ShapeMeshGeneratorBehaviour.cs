@@ -12,6 +12,9 @@ public sealed class ShapeMeshGeneratorBehaviour : MonoBehaviour
     private MeshFilter _meshFilter;
 
     [SerializeField]
+    private MeshCollider _meshCollider;
+
+    [SerializeField]
     private PlaneMeshGenerator _meshGenerator;
 
     [SerializeField]
@@ -66,6 +69,11 @@ public sealed class ShapeMeshGeneratorBehaviour : MonoBehaviour
         GenerateMeshFromShape();
 
         _meshFilter.sharedMesh = _generatedMesh;
+
+        if (_meshCollider != null)
+        {
+            _meshCollider.sharedMesh = _generatedMesh;
+        }
     }
 
     private void CleanupMesh()
@@ -85,9 +93,10 @@ public sealed class ShapeMeshGeneratorBehaviour : MonoBehaviour
 
         if (_dynamicMaterial == null)
         {
-            var meshRenderer = _meshFilter.GetComponent<MeshRenderer>();
-
-            _dynamicMaterial = meshRenderer.material;
+            if (_meshFilter.TryGetComponent<MeshRenderer>(out var meshRenderer))
+            {
+                _dynamicMaterial = meshRenderer.material;
+            }
         }
 
         if (_dynamicMaterial != null)

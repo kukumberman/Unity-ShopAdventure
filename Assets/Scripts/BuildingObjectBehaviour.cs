@@ -3,12 +3,16 @@ using PrimeTween;
 
 public sealed class BuildingObjectBehaviour : MonoBehaviour
 {
+    public static float CellSize;
+
     [SerializeField]
     private Vector2Int _pivot;
 
     private int _rotationIndex;
 
     private Vector2Int[] _pivots = new Vector2Int[4];
+
+    private GridPlacement _gridPlacement = new GridPlacement();
 
     private Transform _origin;
 
@@ -53,6 +57,44 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
         }
     }
 
+    /*
+    public void CreateColliders()
+    {
+        var shape = StaticItem.GetRotatedShape(0);
+
+        _gridPlacement.Pivot = new Vector2(0f, 0f);
+        _gridPlacement.ChunkSize = CellSize;
+        _gridPlacement.Spacing = 0;
+
+        var size = new Vector3(CellSize, CellSize, CellSize);
+
+        var container = new GameObject();
+
+        var count = 0;
+
+        for (int y = 0; y < shape.Height; y++)
+        {
+            for (int x = 0; x < shape.Width; x++)
+            {
+                if (!shape.CellAt(x, y))
+                {
+                    continue;
+                }
+
+                var collider = container.AddComponent<BoxCollider>();
+                collider.center = GridToLocal(0, x, y);
+                collider.size = size;
+
+                count += 1;
+            }
+        }
+
+        container.name = $"Colliders ({count})";
+
+        container.transform.SetParent(_origin, false);
+    }
+    */
+
     public void TweenRotate()
     {
         var angle = _rotationIndex * 90f;
@@ -82,5 +124,31 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
             worldPosition,
             TweenConfigurationBehaviour.Singleton.TweenPositionSnap
         );
+    }
+
+    public Vector3 GridToLocal(int rotationIndex, int x, int y)
+    {
+        var shape = StaticItem.GetRotatedShape(rotationIndex);
+        var pivot = _pivots[rotationIndex];
+
+        _gridPlacement.GridSize = new Vector2Int(shape.Width, shape.Height);
+        _gridPlacement.Pivot = new Vector2(0f, 0f);
+        _gridPlacement.ChunkSize = CellSize;
+        _gridPlacement.Spacing = 0;
+
+        var halfCellSize = CellSize * 0.5f;
+
+        var gridY = y;
+        gridY = shape.Height - 1 - gridY;
+
+        var position2d = _gridPlacement.GetPosition(x, gridY);
+        var position = new Vector3(position2d.x, 0f + halfCellSize, position2d.y);
+
+        var pivotY = shape.Height - 1 - pivot.y;
+
+        position.x -= halfCellSize + CellSize * pivot.x;
+        position.z -= halfCellSize + CellSize * pivotY;
+
+        return position;
     }
 }

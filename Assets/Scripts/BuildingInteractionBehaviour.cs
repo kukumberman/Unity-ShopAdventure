@@ -8,8 +8,16 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     [SerializeField]
     private InventoryViewWorldSpace _inventoryView;
 
+    [SerializeField]
+    private MeshCollider _floorMeshCollider;
+
+    [SerializeField]
+    private MeshCollider _tileContourMeshCollider;
+
     private BuildingObjectBehaviour _currentBuilding;
     private BuildingObjectBehaviour _draggedBuilding;
+
+    private Ray _ray;
 
     private Vector3 _planePosition;
     private Plane _plane;
@@ -20,7 +28,63 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private Vector2Int _shapeTopLeftGridPosition;
 
-    private bool _canPlace;
+    private ReactiveValue<bool> _isPlacementAllowed = new(false);
+    private ReactiveValue<bool> _mouseInsidePolygon = new(false);
+
+    private Collider[] _collidersBuffer = new Collider[5];
+
+#if UNITY_EDITOR
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        if (_draggedBuilding != null)
+        {
+            var color = _isPlacementAllowed.Value ? Color.green : Color.red;
+            Gizmos.color = color;
+
+            DrawBuilding(_draggedBuilding);
+        }
+    }
+
+    private void DrawBuilding(BuildingObjectBehaviour bulding)
+    {
+        var origin = bulding.WorldPosition;
+        var size = Vector3.one * _inventoryView.CellSize;
+
+        var shape = bulding.StaticItem.GetRotatedShape(bulding.RotationIndex);
+
+        for (int y = 0; y < shape.Height; y++)
+        {
+            for (int x = 0; x < shape.Width; x++)
+            {
+                if (!shape.CellAt(x, y))
+                {
+                    continue;
+                }
+
+                var position = bulding.GridToLocal(bulding.RotationIndex, x, y);
+
+                Gizmos.DrawWireCube(origin + position, size);
+            }
+        }
+    }
+#endif
+
+    private void OnEnable()
+    {
+        _isPlacementAllowed.OnChanged += IsPlacementAllowed_OnChanged;
+        _mouseInsidePolygon.OnChanged += MouseInsidePolygon_OnChanged;
+    }
+
+    private void OnDisable()
+    {
+        _isPlacementAllowed.OnChanged -= IsPlacementAllowed_OnChanged;
+        _mouseInsidePolygon.OnChanged -= MouseInsidePolygon_OnChanged;
+    }
 
     private void Start()
     {
@@ -30,16 +94,16 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private void Update()
     {
-        var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        _ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
-        if (_plane.Raycast(ray, out var distance))
+        if (_plane.Raycast(_ray, out var distance))
         {
-            _planeRaycastPoint = ray.GetPoint(distance);
+            _planeRaycastPoint = _ray.GetPoint(distance);
         }
 
         if (_draggedBuilding == null)
         {
-            HandleInteraction(ray);
+            HandleInteraction();
         }
         else
         {
@@ -58,9 +122,24 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         }
     }
 
-    private void HandleInteraction(Ray ray)
+    private void IsPlacementAllowed_OnChanged(bool value)
     {
-        if (Physics.Raycast(ray, out var hit))
+        Debug.Log($"todo: change highlight color of building for state ({value})");
+    }
+
+    private void MouseInsidePolygon_OnChanged(bool value)
+    {
+        if (value)
+        {
+            var position = GetSnappedPositionXZ(_mouseGridPosition);
+            position.y = _planePosition.y + _verticalOffset;
+            _draggedBuilding.TweenSnapPosition(position);
+        }
+    }
+
+    private void HandleInteraction()
+    {
+        if (Physics.Raycast(_ray, out var hit))
         {
             var building = hit.collider.gameObject.GetComponentInParent<BuildingObjectBehaviour>();
 
@@ -102,9 +181,9 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         }
         else if (_draggedBuilding != null)
         {
-            if (_canPlace)
+            if (_isPlacementAllowed.Value)
             {
-                var placed = _inventoryView.Inventory.AddItemAt(
+                var added = _inventoryView.Inventory.AddItemAt(
                     _draggedBuilding.StaticItem,
                     _shapeTopLeftGridPosition.x,
                     _shapeTopLeftGridPosition.y,
@@ -112,21 +191,14 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
                     out var addedItem
                 );
 
-                Debug.Assert(placed, "Failed to place item (this should never happen)");
+                if (added)
+                {
+                    _draggedBuilding.DynamicItemId = addedItem.Id;
+                }
 
-                _draggedBuilding.DynamicItemId = addedItem.Id;
-
-                OnDeselect(_draggedBuilding);
-
+                OnDeselect(_draggedBuilding, added);
                 _draggedBuilding = null;
-
                 Debug.Log("deselected");
-            }
-            else
-            {
-                Debug.Log(
-                    "todo: deselect when outside of floor polygon or cannot place over existing building"
-                );
             }
         }
     }
@@ -147,21 +219,44 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             positionChanged = true;
         }
 
-        if (positionChanged)
+        _mouseInsidePolygon.Value = _floorMeshCollider.Raycast(_ray, out var _, 777f);
+
+        if (positionChanged && _mouseInsidePolygon.Value)
         {
             var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
             snappedPosition.y = _planePosition.y + _verticalOffset;
             _draggedBuilding.TweenSnapPosition(snappedPosition);
         }
+        else if (!_mouseInsidePolygon.Value)
+        {
+            var worldPosition = position;
+            worldPosition.y = _planePosition.y + _verticalOffset;
+
+            _draggedBuilding.transform.position = worldPosition;
+        }
 
         _shapeTopLeftGridPosition = _mouseGridPosition - _draggedBuilding.Pivot;
 
-        _canPlace = _inventoryView.Inventory.CanPlaceAt(
+        var canPlace = _inventoryView.Inventory.CanPlaceAt(
             _draggedBuilding.StaticItem,
             _shapeTopLeftGridPosition.x,
             _shapeTopLeftGridPosition.y,
             _draggedBuilding.RotationIndex
         );
+
+        if (_mouseInsidePolygon.Value)
+        {
+            _isPlacementAllowed.Value = canPlace;
+        }
+        else
+        {
+            for (int i = 0; i < _collidersBuffer.Length; i++)
+            {
+                _collidersBuffer[i] = null;
+            }
+
+            _isPlacementAllowed.Value = !DoBoxCast();
+        }
     }
 
     private Vector3 GetSnappedPositionXZ(Vector2Int gridPosition)
@@ -220,14 +315,79 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         building.TweenSnapPosition(snappedPosition);
     }
 
-    private void OnDeselect(BuildingObjectBehaviour building)
+    private void OnDeselect(BuildingObjectBehaviour building, bool insideInventory)
     {
-        var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
-        snappedPosition.y = _planePosition.y;
+        var position = insideInventory
+            ? GetSnappedPositionXZ(_mouseGridPosition)
+            : _planeRaycastPoint;
 
-        building.TweenSnapPosition(snappedPosition);
+        position.y = _planePosition.y;
+
+        building.TweenSnapPosition(position);
 
         _mouseGridPosition = Vector2Int.zero;
         _previousMouseGridPosition = Vector2Int.zero;
+
+        _mouseInsidePolygon.SetValueWithoutNotify(false);
+        _isPlacementAllowed.SetValueWithoutNotify(false);
+    }
+
+    private bool BoxCastObstacleIntersection(Vector3 position)
+    {
+        var halfExtents = _inventoryView.CellSize * 0.5f * Vector3.one;
+
+        var amount = Physics.OverlapBoxNonAlloc(position, halfExtents, _collidersBuffer);
+
+        for (int i = 0; i < amount; i++)
+        {
+            var collider = _collidersBuffer[i];
+
+            var building = collider.GetComponentInParent<BuildingObjectBehaviour>();
+
+            if (building == _draggedBuilding)
+            {
+                continue;
+            }
+            else if (building != null)
+            {
+                return true;
+            }
+
+            if (collider == _tileContourMeshCollider)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool DoBoxCast()
+    {
+        var origin = _draggedBuilding.WorldPosition;
+
+        var shape = _draggedBuilding.StaticItem.GetRotatedShape(_draggedBuilding.RotationIndex);
+
+        for (int y = 0; y < shape.Height; y++)
+        {
+            for (int x = 0; x < shape.Width; x++)
+            {
+                if (!shape.CellAt(x, y))
+                {
+                    continue;
+                }
+
+                var position = _draggedBuilding.GridToLocal(_draggedBuilding.RotationIndex, x, y);
+
+                var hasBoxCast = BoxCastObstacleIntersection(origin + position);
+
+                if (hasBoxCast)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

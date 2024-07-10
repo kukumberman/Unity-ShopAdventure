@@ -47,18 +47,11 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
         var radius = _gridPlacement.ChunkSize * 0.5f;
         radius *= 0.5f;
 
-        var offset = _origin.position;
-
         for (int y = 0; y < _shape.Height; y++)
         {
             for (int x = 0; x < _shape.Width; x++)
             {
-                var gridY = kInverseVertically ? (_gridPlacement.GridSize.y - 1 - y) : y;
-
-                var position2d = _gridPlacement.GetPosition(x, gridY);
-                var position = new Vector3(position2d.x, 0, position2d.y);
-
-                position += offset;
+                var position = GetCellPosition(x, y);
 
                 var solid = _shape.CellAt(x, y);
 
@@ -83,6 +76,18 @@ public sealed class InventoryViewWorldSpace : InventoryViewBase
                 }
             }
         }
+    }
+
+    public Vector3 GetCellPosition(int x, int y)
+    {
+        var gridY = kInverseVertically ? (_gridPlacement.GridSize.y - 1 - y) : y;
+
+        var position2d = _gridPlacement.GetPosition(x, gridY);
+        var position = new Vector3(position2d.x, 0, position2d.y);
+
+        position += _origin.position;
+
+        return position;
     }
 
     public override void Create(IShape shape)

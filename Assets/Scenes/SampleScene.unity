@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.18028378, g: 0.22571412, b: 0.30692285, a: 1}
+  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -917,6 +917,7 @@ GameObject:
   - component: {fileID: 862022803}
   - component: {fileID: 862022802}
   - component: {fileID: 862022805}
+  - component: {fileID: 862022806}
   m_Layer: 0
   m_Name: '[ShapeMeshGeneratorBehaviour]'
   m_TagString: Untagged
@@ -1004,11 +1005,34 @@ MonoBehaviour:
   _generateOnStart: 0
   _regenerateInUpdate: 0
   _meshFilter: {fileID: 862022803}
+  _meshCollider: {fileID: 862022806}
   _meshGenerator:
     WorldSize: {x: 1, y: 1}
     Pivot: {x: 0.5, y: 0.5}
     Resolution: {x: 1, y: 1}
   _shapeScriptableObject: {fileID: 0}
+--- !u!64 &862022806
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862022800}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
@@ -1254,6 +1278,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _verticalOffset: 0.25
   _inventoryView: {fileID: 1642859241}
+  _floorMeshCollider: {fileID: 862022806}
+  _tileContourMeshCollider: {fileID: 1933676072}
 --- !u!1001 &1208647339
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1822,7 +1848,7 @@ MonoBehaviour:
   _itemCollection: {fileID: 11400000, guid: e1e584ed0db6f3a4593e060fd76dcc77, type: 2}
   _view: {fileID: 1642859241}
   _shape: {fileID: 11400000, guid: 1f4b3885f7337f94c8853c1c2cf8edc1, type: 2}
-  _shapeSprite: {fileID: 7134693, guid: dc4527a800b6db5469396f0852f12dc6, type: 3}
+  _shapeSprite: {fileID: 0}
   _buildingSpawner: {fileID: 1762547097}
   _rotationIndex: 0
 --- !u!4 &1548469033
@@ -2220,6 +2246,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2fa04e699b4554e9d0cbfa47499c1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _inventoryView: {fileID: 1642859241}
+  _radius: 10
 --- !u!4 &1762547098
 Transform:
   m_ObjectHideFlags: 0
@@ -2367,6 +2395,7 @@ GameObject:
   - component: {fileID: 1933676069}
   - component: {fileID: 1933676071}
   - component: {fileID: 1933676070}
+  - component: {fileID: 1933676072}
   m_Layer: 0
   m_Name: CombinedMesh
   m_TagString: Untagged
@@ -2438,6 +2467,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1933676068}
+  m_Mesh: {fileID: 0}
+--- !u!64 &1933676072
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933676068}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 0}
 --- !u!1 &2009483475
 GameObject:

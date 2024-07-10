@@ -2,13 +2,19 @@ using UnityEngine;
 
 public sealed class BuildingSpawnerBehaviour : MonoBehaviour
 {
+    [SerializeField]
+    private InventoryViewWorldSpace _inventoryView;
+
+    [SerializeField]
+    private float _radius = 10;
+
     public void Spawn(InventoryItemCollectionScriptableObject itemCollection)
     {
         Debug.Log("todo: spawn from level and use phyllotaxis for position");
 
-        var parent = transform;
+        BuildingObjectBehaviour.CellSize = _inventoryView.CellSize;
 
-        var radius = 10;
+        var parent = transform;
 
         var length = itemCollection.Items.Count;
 
@@ -19,8 +25,8 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
             var angleRad = i * angleStep * Mathf.Deg2Rad;
 
             var position = Vector3.zero;
-            position.x = Mathf.Cos(angleRad) * radius;
-            position.z = Mathf.Sin(angleRad) * radius;
+            position.x = Mathf.Cos(angleRad) * _radius;
+            position.z = Mathf.Sin(angleRad) * _radius;
 
             var staticItem = itemCollection.Items[i];
 
