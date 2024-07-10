@@ -173,12 +173,14 @@ public sealed class Inventory
 
     public bool RemoveItemById(string id)
     {
-        var dynamicItem = _items.Find(item => item.Id == id);
+        var indexOfDynamicItem = _items.FindIndex(item => item.Id == id);
 
-        if (dynamicItem == null)
+        if (indexOfDynamicItem == -1)
         {
             return false;
         }
+
+        var dynamicItem = _items[indexOfDynamicItem];
 
         if (!_cellsMap.Remove(dynamicItem, out var indexes))
         {
@@ -194,6 +196,8 @@ public sealed class Inventory
                 _cells[index] = null;
             }
         }
+
+        _items.RemoveAt(indexOfDynamicItem);
 
         return true;
     }
