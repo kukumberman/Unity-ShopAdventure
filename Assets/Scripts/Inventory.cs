@@ -223,9 +223,11 @@ public sealed class Inventory
                 var yy = dynamicItem.Y + i;
 
                 var index = _grid.GridToIndex(xx, yy);
-                var flag = _shape.CellAt(index) == shape.CellAt(j, i);
 
-                array[counter++] = flag ? index : -1;
+                var flag1 = _shape.CellAt(index) == true;
+                var flag2 = _shape.CellAt(index) == shape.CellAt(j, i);
+
+                array[counter++] = flag1 && flag2 ? index : -1;
             }
         }
     }
