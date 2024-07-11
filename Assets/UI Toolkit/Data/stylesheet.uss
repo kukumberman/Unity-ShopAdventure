@@ -74,3 +74,9 @@
     right: -10px;
     bottom: -10px;
 }
+
+.disclaimer-animated-opacity {
+    transition-property: color, scale, opacity;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--hover-easing);
+}

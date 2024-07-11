@@ -1,6 +1,7 @@
 using Game.Managers;
 using Game.States;
 using Injection;
+using Kukumberman.Polyoshapes.UI;
 
 namespace Kukumberman.Polyoshapes.States
 {
@@ -12,16 +13,27 @@ namespace Kukumberman.Polyoshapes.States
         [Inject]
         private GameStateManager _gameStateManager;
 
+        private DisclaimerHudMediator _hud;
+
         public override void Initialize()
         {
-            //_hudManager.ShowAdditional<MainMenuHudMediator>();
+            _hud = _hudManager.ShowAdditional<DisclaimerHudMediator>();
 
-            _gameStateManager.SwitchToState(new MainMenuState());
+            _hud.OnCompleted += Hud_OnCompleted;
         }
 
         public override void Dispose()
         {
-            //_hudManager.HideAdditional<MainMenuHudMediator>();
+            _hudManager.HideAdditional<DisclaimerHudMediator>();
+
+            _hud.OnCompleted -= Hud_OnCompleted;
+
+            _hud = null;
+        }
+
+        private void Hud_OnCompleted()
+        {
+            _gameStateManager.SwitchToState(new MainMenuState());
         }
     }
 }

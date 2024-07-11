@@ -34,6 +34,7 @@ namespace Kukumberman.Polyoshapes.States
             hudManager.Orientation = Game.Enums.HudOrientation.Default;
             if (hudManager.HudFactory is HudFactoryUITK hudFactory)
             {
+                hudFactory.Bind(typeof(IDisclaimerHudView), () => new DisclaimerHudViewUITK());
                 hudFactory.Bind(typeof(IMainMenuHudView), () => new MainMenuHudViewUITK());
                 //hudFactory.Bind(typeof(IGameplayHudView), () => new GameplayHudViewUITK());
             }
