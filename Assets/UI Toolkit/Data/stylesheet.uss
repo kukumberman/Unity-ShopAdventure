@@ -1,0 +1,76 @@
+:root {
+    --hover-duration: 0.15s;
+    --hover-easing: ease-in-out-sine;
+}
+
+.label-fredoka {
+    -unity-font-definition: url("project://database/Assets/ResourcesStatic/Fonts/FredokaOne-Regular%20SDF.asset?fileID=11400000&guid=8adad9c37c4309f40841f0389a702c99&type=2#FredokaOne-Regular SDF");
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.label-text-shadow {
+    text-shadow: 2px 5px 2px rgba(0, 0, 0, 0.5);
+}
+
+.menu-button {
+    border-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 80px;
+    color: white;
+    scale: 1;
+    transition-property: color, scale;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--hover-easing);
+}
+
+.menu-button:hover {
+    color: yellow;
+    scale: 1.2;
+}
+
+.level-button {
+    width: 125px;
+    height: 125px;
+    padding: 10px;
+    scale: 1;
+    transition-property: scale;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--hover-easing);
+}
+
+.level-button:hover {
+    scale: 1.1;
+}
+
+.level-button Label {
+    font-size: 80px;
+    color: white;
+    transition-property: color;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--hover-easing);
+}
+
+.level-button:hover Label {
+    color: yellow;
+}
+
+.level-button > #ve-outline {
+    border-color: white;
+    transition-property: border-color;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--hover-easing);
+}
+
+.level-button:hover > #ve-outline {
+    border-color: yellow;
+}
+
+.level-button-corner-image {
+    width: 50px;
+    height: 50px;
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+}

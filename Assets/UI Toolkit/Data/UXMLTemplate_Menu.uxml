@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="UXMLTemplate_LevelButton" src="project://database/Assets/UI%20Toolkit/Data/UXMLTemplate_LevelButton.uxml?fileID=9197481963319205126&amp;guid=19bf539029ac3c241ac95aa522686ac9&amp;type=3#UXMLTemplate_LevelButton" />
+    <Style src="project://database/Assets/UI%20Toolkit/Data/stylesheet.uss?fileID=7433441132597879392&amp;guid=9d553ab3eaff0534d9b03efdd9115029&amp;type=3#stylesheet" />
+    <ui:VisualElement style="flex-grow: 1; width: 100%; height: 100%;">
+        <ui:VisualElement name="ve-menu-buttons" style="width: 450px; position: absolute; bottom: 200px; left: 50px;">
+            <ui:Button text="PLAY" name="btn-play" class="menu-button label-text-shadow label-fredoka" />
+            <ui:Button text="CREDITS" name="btn-credits" class="menu-button label-text-shadow label-fredoka" />
+            <ui:Button text="QUIT" name="btn-quit" class="menu-button label-text-shadow label-fredoka" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ve-level-selection" style="width: 600px; justify-content: center; align-items: center;">
+            <ui:Label tabindex="-1" text="Select Level" class="label-text-shadow label-fredoka" style="font-size: 69px; color: rgb(255, 255, 255); -unity-text-align: middle-center;" />
+            <ui:VisualElement name="ve-collection" style="flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; width: 500px;">
+                <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
+                <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
+                <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
+                <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
+                <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
+                <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ve-page-selection" style="flex-direction: row; align-items: center; justify-content: center;">
+                <ui:Button text="&lt;" name="btn-page-prev" class="menu-button label-text-shadow label-fredoka" />
+                <ui:Label tabindex="-1" text="1/10" name="label-page-number" class="label-text-shadow label-fredoka" style="font-size: 69px; color: rgb(255, 255, 255); -unity-text-align: middle-center; margin-right: 25px; margin-left: 25px;" />
+                <ui:Button text="&gt;" name="btn-page-next" class="menu-button label-text-shadow label-fredoka" />
+            </ui:VisualElement>
+            <ui:Button text="BACK" name="btn-back" class="menu-button label-text-shadow label-fredoka" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ve-logo" style="position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Design/logo%20and%20emoji.png?fileID=21300000&amp;guid=6b0e9457b9a10b94bb79fd7ff71bfcd5&amp;type=3#logo and emoji&quot;); width: 800px; height: 400px; right: 0; transform-origin: center;" />
+    </ui:VisualElement>
+</ui:UXML>
