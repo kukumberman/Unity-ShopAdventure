@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.kukumberman.unity-core-template": "https://github.com/kukumberman/Unity-Core-Template.git",
     "com.kyrylokuzyk.primetween": "file:../Assets/Plugins/PrimeTween/internal/com.kyrylokuzyk.primetween.tgz",
     "com.unity.feature.development": "1.0.1",
     "com.unity.textmeshpro": "3.0.6",
