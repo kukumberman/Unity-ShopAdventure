@@ -66,7 +66,7 @@ namespace Kukumberman.Polyoshapes.UI
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #elif UNITY_WEBGL
-            Application.OpenURL(webplayerQuitURL);
+            //
 #else
             Application.Quit();
 #endif
