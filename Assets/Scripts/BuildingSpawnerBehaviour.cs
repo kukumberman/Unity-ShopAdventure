@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class BuildingSpawnerBehaviour : MonoBehaviour
@@ -6,15 +8,118 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
     private InventoryViewWorldSpace _inventoryView;
 
     [SerializeField]
+    private BuildingInteractionBehaviour _interaction;
+
+    [SerializeField]
+    private Transform _parent;
+
+    [SerializeField]
     private float _radius = 10;
+
+    [SerializeField]
+    private Phyllotaxis _phyllotaxis;
+
+    [Header("Gizmos")]
+    [SerializeField]
+    private bool _drawPhyllotaxisGizmos;
+
+    [SerializeField]
+    private int _gizmoCount;
+
+    [SerializeField]
+    private float _gizmoSphereRadius;
+
+    [SerializeField]
+    private Color _gizmoSphereColor;
+
+    private List<BuildingObjectBehaviour> _buildings = new();
+
+    private void OnDrawGizmosSelected()
+    {
+        if (_drawPhyllotaxisGizmos)
+        {
+            DrawPhyllotaxisGizmos();
+        }
+
+#if UNITY_EDITOR
+        for (int i = 0; i < _buildings.Count; i++)
+        {
+            var building = _buildings[i];
+
+            var text = building.StaticItem.name;
+            UnityEditor.Handles.Label(building.WorldPosition, text, GUI.skin.box);
+        }
+#endif
+    }
+
+    private void DrawPhyllotaxisGizmos()
+    {
+        var speed = 3;
+        var ts = new TimeSpan(DateTime.Now.Ticks);
+        var indexOverTime = (int)(ts.TotalSeconds * speed % _gizmoCount);
+
+        Gizmos.color = _gizmoSphereColor;
+
+        for (int i = 0; i < _gizmoCount; i++)
+        {
+            Gizmos.DrawWireSphere(GetPhyllotaxisPosition(i), _gizmoSphereRadius);
+        }
+
+        Gizmos.color = Color.white;
+        Gizmos.DrawWireSphere(GetPhyllotaxisPosition(indexOverTime), _gizmoSphereRadius * 2);
+    }
+
+    private Vector3 GetPhyllotaxisPosition(int index)
+    {
+        var position2d = _phyllotaxis.Calculate(index);
+        var position = new Vector3(position2d.x, 0, position2d.y);
+        position += transform.position;
+        return position;
+    }
+
+    public void Clear()
+    {
+        for (int i = _buildings.Count - 1; i >= 0; i--)
+        {
+            Destroy(_buildings[i].gameObject);
+        }
+
+        _buildings.Clear();
+    }
+
+    public void SpawnFromLevel(LevelScriptableObject level)
+    {
+        BuildingObjectBehaviour.CellSize = _inventoryView.CellSize;
+
+        if (level.Items.Count == 0)
+        {
+            Debug.LogWarning($"<b>{level.name}</b> do not contain any item");
+
+            return;
+        }
+
+        var j = 0;
+
+        for (int i = 0; i < level.Items.Count; i++)
+        {
+            var building = CreateBuildingFromStaticItem(level.Items[i]);
+
+            while (true)
+            {
+                var position = GetPhyllotaxisPosition(j++);
+                building.WorldPosition = position;
+
+                if (!_interaction.DoBoxCast(building))
+                {
+                    break;
+                }
+            }
+        }
+    }
 
     public void Spawn(InventoryItemCollectionScriptableObject itemCollection)
     {
-        Debug.Log("todo: spawn from level and use phyllotaxis for position");
-
         BuildingObjectBehaviour.CellSize = _inventoryView.CellSize;
-
-        var parent = transform;
 
         var length = itemCollection.Items.Count;
 
@@ -28,16 +133,46 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
             position.x = Mathf.Cos(angleRad) * _radius;
             position.z = Mathf.Sin(angleRad) * _radius;
 
-            var staticItem = itemCollection.Items[i];
-
-            var instance = Instantiate(staticItem.Prefab, parent);
-
-            instance.transform.position = position;
-
-            var building = instance.GetComponent<BuildingObjectBehaviour>();
-            building.StaticItem = itemCollection.Items[i];
-            building.DynamicItemId = null;
-            building.CreatePivots();
+            var building = CreateBuildingFromStaticItem(itemCollection.Items[i]);
+            building.WorldPosition = position;
         }
+    }
+
+    private BuildingObjectBehaviour CreateBuildingFromStaticItem(
+        InventoryItemScriptableObject staticItem
+    )
+    {
+        var instance = Instantiate(staticItem.Prefab, _parent);
+
+        var building = instance.GetComponent<BuildingObjectBehaviour>();
+        building.StaticItem = staticItem;
+        building.DynamicItemId = null;
+        building.CreatePivots();
+
+        _buildings.Add(building);
+
+        return building;
+    }
+}
+
+[Serializable]
+public sealed class Phyllotaxis
+{
+    public float Angle;
+    public float Scale;
+
+    public Vector2 Calculate(int index)
+    {
+        // https://www.youtube.com/watch?v=YCFt0L5KNWE
+        // https://www.youtube.com/watch?v=KWoJgHFYWxY
+
+        var angle = index * Angle * Mathf.Deg2Rad;
+        var radius = Scale * Mathf.Sqrt(index);
+
+        var position = Vector2.zero;
+        position.x = Mathf.Cos(angle) * radius;
+        position.y = Mathf.Sin(angle) * radius;
+
+        return position;
     }
 }

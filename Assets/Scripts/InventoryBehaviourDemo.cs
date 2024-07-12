@@ -9,18 +9,31 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
     private InventoryViewBase _view;
 
     [SerializeField]
-    private ShapeScriptableObject _shape;
+    private BuildingSpawnerBehaviour _buildingSpawner;
+
+    [SerializeField]
+    private bool _createOnStart;
+
+    [Header("Shape Priority")]
+    [SerializeField]
+    private LevelScriptableObject _level;
 
     [AssetPreview]
     [SerializeField]
     private Sprite _shapeSprite;
 
     [SerializeField]
-    private BuildingSpawnerBehaviour _buildingSpawner;
+    private ShapeScriptableObject _shape;
 
+    [Header("Debug")]
     [SerializeField]
     [Range(0, 3)]
     private int _rotationIndex;
+
+    [SerializeField]
+    private bool _drawGui;
+
+    private IShape _runtimeShape;
 
     private Inventory _inventory;
 
@@ -34,24 +47,55 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
 
     private void Start()
     {
-        if (_shapeSprite != null)
+        if (_createOnStart)
         {
-            _shape = ScriptableObject.CreateInstance<ShapeScriptableObject>();
-            _shape.CreateFromSprite(_shapeSprite);
+            Create();
+        }
+    }
+
+    public void Create()
+    {
+        if (_level != null)
+        {
+            _runtimeShape = _level.Shape;
+        }
+        else
+        {
+            if (_shapeSprite != null)
+            {
+                var shape = ScriptableObject.CreateInstance<ShapeScriptableObject>();
+                shape.CreateFromSprite(_shapeSprite);
+
+                _runtimeShape = shape;
+            }
+            else
+            {
+                _runtimeShape = _shape;
+            }
         }
 
         _itemCollection.Create();
 
         _inventory = new Inventory();
-        _inventory.Setup(_shape);
+        _inventory.Setup(_runtimeShape);
 
         _view.Bind(_inventory);
 
-        _view.Create(_shape);
+        _view.Create(_runtimeShape);
 
-        _buildingSpawner.Spawn(_itemCollection);
+        _buildingSpawner.Clear();
+
+        if (_level != null)
+        {
+            _buildingSpawner.SpawnFromLevel(_level);
+        }
+        else
+        {
+            _buildingSpawner.Spawn(_itemCollection);
+        }
     }
 
+#if UNITY_EDITOR
     private void Update()
     {
         for (int i = 0; i < _keys.Length; i++)
@@ -70,7 +114,6 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
         }
     }
 
-#if UNITY_EDITOR
     private GUILayoutOption[] _buttonOptions = new GUILayoutOption[]
     {
         GUILayout.Width(100),
@@ -79,6 +122,11 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!_drawGui)
+        {
+            return;
+        }
+
         _rotationIndex = UnityEditor.EditorGUILayout.IntSlider(_rotationIndex, 0, 3);
 
         if (GUILayout.Button("Clear", _buttonOptions))

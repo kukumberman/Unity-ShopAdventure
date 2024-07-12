@@ -19,7 +19,11 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
     private Tween _tweenRotate;
     private Tween _tweenPosition;
 
-    public Vector3 WorldPosition => _origin.position;
+    public Vector3 WorldPosition
+    {
+        get => _origin.position;
+        set => _origin.position = value;
+    }
 
     public int RotationIndex
     {

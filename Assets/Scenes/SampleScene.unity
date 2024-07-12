@@ -598,8 +598,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1294b3d939b7a0499d30e714cb42e77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _overrideInitialState: 0
-  _initialState: 0
+  _overrideInitialState: 1
+  _initialState: 2
   _debugStartLevelIndex: 0
 --- !u!4 &447209936
 Transform:
@@ -1941,10 +1941,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _itemCollection: {fileID: 11400000, guid: e1e584ed0db6f3a4593e060fd76dcc77, type: 2}
   _view: {fileID: 1642859241}
-  _shape: {fileID: 11400000, guid: 1f4b3885f7337f94c8853c1c2cf8edc1, type: 2}
-  _shapeSprite: {fileID: 0}
   _buildingSpawner: {fileID: 1762547097}
+  _createOnStart: 1
+  _level: {fileID: 11400000, guid: c6d552e7ba0a6614eabe982a9072ab37, type: 2}
+  _shapeSprite: {fileID: 0}
+  _shape: {fileID: 11400000, guid: 1f4b3885f7337f94c8853c1c2cf8edc1, type: 2}
   _rotationIndex: 0
+  _drawGui: 0
 --- !u!4 &1548469033
 Transform:
   m_ObjectHideFlags: 0
@@ -2341,7 +2344,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _inventoryView: {fileID: 1642859241}
-  _radius: 10
+  _interaction: {fileID: 1031682352}
+  _parent: {fileID: 1762547098}
+  _radius: 20
+  _phyllotaxis:
+    Angle: 137
+    Scale: 2
+  _drawPhyllotaxisGizmos: 0
+  _gizmoCount: 20
+  _gizmoSphereRadius: 0.5
+  _gizmoSphereColor: {r: 0, g: 0, b: 1, a: 1}
 --- !u!4 &1762547098
 Transform:
   m_ObjectHideFlags: 0

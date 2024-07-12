@@ -239,6 +239,22 @@ public sealed class Inventory
         _cellsMap = new Dictionary<InventoryItem, int[]>();
     }
 
+    public bool IsFull()
+    {
+        for (int y = 0; y < _shape.Height; y++)
+        {
+            for (int x = 0; x < _shape.Width; x++)
+            {
+                if (_shape.CellAt(x, y) && ItemAt(x, y) == null)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     public static int RotationSafeIndex(int index)
     {
         const int length = 4;

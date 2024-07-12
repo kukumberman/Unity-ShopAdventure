@@ -194,6 +194,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
                 if (added)
                 {
                     _draggedBuilding.DynamicItemId = addedItem.Id;
+
+                    CheckForCompletion();
                 }
 
                 OnDeselect(_draggedBuilding, added);
@@ -250,12 +252,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         }
         else
         {
-            for (int i = 0; i < _collidersBuffer.Length; i++)
-            {
-                _collidersBuffer[i] = null;
-            }
-
-            _isPlacementAllowed.Value = !DoBoxCast();
+            _isPlacementAllowed.Value = !DoBoxCast(_draggedBuilding);
         }
     }
 
@@ -332,7 +329,10 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         _isPlacementAllowed.SetValueWithoutNotify(false);
     }
 
-    private bool BoxCastObstacleIntersection(Vector3 position)
+    private bool BoxCastObstacleIntersection(
+        Vector3 position,
+        BuildingObjectBehaviour buildingToIgnore
+    )
     {
         var halfExtents = _inventoryView.CellSize * 0.5f * Vector3.one;
 
@@ -344,7 +344,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
             var building = collider.GetComponentInParent<BuildingObjectBehaviour>();
 
-            if (building == _draggedBuilding)
+            if (building == buildingToIgnore)
             {
                 continue;
             }
@@ -362,11 +362,16 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         return false;
     }
 
-    private bool DoBoxCast()
+    public bool DoBoxCast(BuildingObjectBehaviour building)
     {
-        var origin = _draggedBuilding.WorldPosition;
+        for (int i = 0; i < _collidersBuffer.Length; i++)
+        {
+            _collidersBuffer[i] = null;
+        }
 
-        var shape = _draggedBuilding.StaticItem.GetRotatedShape(_draggedBuilding.RotationIndex);
+        var origin = building.WorldPosition;
+
+        var shape = building.StaticItem.GetRotatedShape(building.RotationIndex);
 
         for (int y = 0; y < shape.Height; y++)
         {
@@ -377,9 +382,9 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
                     continue;
                 }
 
-                var position = _draggedBuilding.GridToLocal(_draggedBuilding.RotationIndex, x, y);
+                var position = building.GridToLocal(building.RotationIndex, x, y);
 
-                var hasBoxCast = BoxCastObstacleIntersection(origin + position);
+                var hasBoxCast = BoxCastObstacleIntersection(origin + position, building);
 
                 if (hasBoxCast)
                 {
@@ -389,5 +394,12 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         }
 
         return false;
+    }
+
+    private void CheckForCompletion()
+    {
+        var full = _inventoryView.Inventory.IsFull();
+
+        Debug.Log($"todo: CheckForCompletion, full: ({full})");
     }
 }
