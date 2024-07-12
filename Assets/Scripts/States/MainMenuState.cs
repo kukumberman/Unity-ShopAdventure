@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Game.Managers;
 using Game.States;
 using Injection;
+using Kukumberman.Polyoshapes.Enums;
 using Kukumberman.Polyoshapes.UI;
 
 namespace Kukumberman.Polyoshapes.States
@@ -10,6 +11,9 @@ namespace Kukumberman.Polyoshapes.States
     {
         [Inject]
         private PolyoshapesStartBehaviour _game;
+
+        [Inject]
+        private CameraBehaviour _cameraBehaviour;
 
         [Inject]
         private InventoryBehaviourDemo _inventoryBehaviour;
@@ -23,6 +27,9 @@ namespace Kukumberman.Polyoshapes.States
         public override void Initialize()
         {
             _hudManager.ShowAdditional<MainMenuHudMediator>();
+
+            _cameraBehaviour.SwitchToPoint(StateType.MainMenu);
+            _cameraBehaviour.Setup();
 
             var level = GetMenuLevel();
             _inventoryBehaviour.SetLevel(level);

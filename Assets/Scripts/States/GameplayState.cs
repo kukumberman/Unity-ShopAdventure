@@ -1,11 +1,15 @@
 using Game.Managers;
 using Game.States;
 using Injection;
+using Kukumberman.Polyoshapes.Enums;
 
 namespace Kukumberman.Polyoshapes.States
 {
     public sealed class GameplayState : GameState
     {
+        [Inject]
+        private CameraBehaviour _cameraBehaviour;
+
         [Inject]
         private InventoryBehaviourDemo _inventoryBehaviour;
 
@@ -28,6 +32,8 @@ namespace Kukumberman.Polyoshapes.States
         public override void Initialize()
         {
             //_hudManager.ShowAdditional<GameplayHudMediator>();
+
+            _cameraBehaviour.SwitchToPoint(StateType.Gameplay);
 
             var level = _levelCollection.Items[_levelIndex];
             _inventoryBehaviour.SetLevel(level);
