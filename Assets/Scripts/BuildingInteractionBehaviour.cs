@@ -110,7 +110,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Mouse1))
             {
                 _draggedBuilding.RotationIndex += 1;
-                _draggedBuilding.TweenRotate();
+                _draggedBuilding.UpdateRotation(true);
             }
 
             HandleMouseMovement();
@@ -132,7 +132,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         if (value)
         {
             var position = GetSnappedPositionXZ(_mouseGridPosition);
-            position.y = _planePosition.y + _verticalOffset;
+            position.y = GetVerticalPositionY(false);
             _draggedBuilding.TweenSnapPosition(position);
         }
     }
@@ -226,13 +226,13 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         if (positionChanged && _mouseInsidePolygon.Value)
         {
             var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
-            snappedPosition.y = _planePosition.y + _verticalOffset;
+            snappedPosition.y = GetVerticalPositionY(false);
             _draggedBuilding.TweenSnapPosition(snappedPosition);
         }
         else if (!_mouseInsidePolygon.Value)
         {
             var worldPosition = position;
-            worldPosition.y = _planePosition.y + _verticalOffset;
+            worldPosition.y = GetVerticalPositionY(false);
 
             _draggedBuilding.transform.position = worldPosition;
         }
@@ -256,7 +256,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         }
     }
 
-    private Vector3 GetSnappedPositionXZ(Vector2Int gridPosition)
+    public Vector3 GetSnappedPositionXZ(Vector2Int gridPosition)
     {
         var cellSize = _inventoryView.CellSize;
         var cellHalfSize = cellSize * 0.5f;
@@ -267,6 +267,16 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         snappedPosition.z -= cellHalfSize;
 
         return snappedPosition;
+    }
+
+    public float GetVerticalPositionY(bool grounded)
+    {
+        if (grounded)
+        {
+            return _planePosition.y;
+        }
+
+        return _planePosition.y + _verticalOffset;
     }
 
     private void SetCurrentInteraction(BuildingObjectBehaviour building)
@@ -307,7 +317,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         _previousMouseGridPosition = gridPosition;
 
         var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
-        snappedPosition.y = _planePosition.y + _verticalOffset;
+        snappedPosition.y = GetVerticalPositionY(false);
 
         building.TweenSnapPosition(snappedPosition);
     }
@@ -318,7 +328,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             ? GetSnappedPositionXZ(_mouseGridPosition)
             : _planeRaycastPoint;
 
-        position.y = _planePosition.y;
+        position.y = GetVerticalPositionY(true);
 
         building.TweenSnapPosition(position);
 

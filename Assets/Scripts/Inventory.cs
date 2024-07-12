@@ -50,7 +50,7 @@ public sealed class Inventory
     {
         for (int i = 0; i < 4; i++)
         {
-            if (AddItemWithRotation(staticItem, i))
+            if (AddItemWithRotation(staticItem, i, out var _))
             {
                 return true;
             }
@@ -59,13 +59,19 @@ public sealed class Inventory
         return false;
     }
 
-    public bool AddItemWithRotation(InventoryItemScriptableObject staticItem, int rotation)
+    public bool AddItemWithRotation(
+        InventoryItemScriptableObject staticItem,
+        int rotation,
+        out InventoryItem addedItem
+    )
     {
+        addedItem = null;
+
         for (int y = 0; y < Height; y++)
         {
             for (int x = 0; x < Width; x++)
             {
-                if (AddItemAt(staticItem, x, y, rotation, out var _))
+                if (AddItemAt(staticItem, x, y, rotation, out addedItem))
                 {
                     return true;
                 }

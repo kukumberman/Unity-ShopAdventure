@@ -95,6 +95,21 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
         }
     }
 
+    public void Clear()
+    {
+        _buildingSpawner.Clear();
+    }
+
+    public void RandomizeInventory()
+    {
+        _buildingSpawner.RandomizeBuildings();
+    }
+
+    public void SetLevel(LevelScriptableObject level)
+    {
+        _level = level;
+    }
+
 #if UNITY_EDITOR
     private void Update()
     {
@@ -106,7 +121,8 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
                 {
                     var result = _inventory.AddItemWithRotation(
                         _itemCollection.Items[i],
-                        _rotationIndex
+                        _rotationIndex,
+                        out var _
                     );
                     Debug.Log(result);
                 }
@@ -140,7 +156,7 @@ public sealed class InventoryBehaviourDemo : MonoBehaviour
 
             if (GUILayout.Button($"{i}", _buttonOptions))
             {
-                _inventory.AddItemWithRotation(item, _rotationIndex);
+                _inventory.AddItemWithRotation(item, _rotationIndex, out var _);
             }
         }
     }

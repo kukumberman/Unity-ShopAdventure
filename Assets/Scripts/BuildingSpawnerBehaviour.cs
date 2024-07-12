@@ -87,6 +87,36 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
         _buildings.Clear();
     }
 
+    public void RandomizeBuildings()
+    {
+        var length = _buildings.Count / 3;
+
+        var inventory = _inventoryView.Inventory;
+
+        for (int i = 0; i < length; i++)
+        {
+            var building = _buildings[i];
+
+            if (
+                inventory.AddItemWithRotation(
+                    building.StaticItem,
+                    building.RotationIndex,
+                    out var addedItem
+                )
+            )
+            {
+                var gridX = addedItem.X + building.Pivot.x;
+                var gridY = addedItem.Y + building.Pivot.y;
+
+                var gridPosition = new Vector2Int(gridX, gridY);
+                var snappedPosition = _interaction.GetSnappedPositionXZ(gridPosition);
+                snappedPosition.y = _interaction.GetVerticalPositionY(true);
+
+                building.WorldPosition = snappedPosition;
+            }
+        }
+    }
+
     public void SpawnFromLevel(LevelScriptableObject level)
     {
         BuildingObjectBehaviour.CellSize = _inventoryView.CellSize;
@@ -103,6 +133,8 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
         for (int i = 0; i < level.Items.Count; i++)
         {
             var building = CreateBuildingFromStaticItem(level.Items[i]);
+            building.RotationIndex = 0;
+            building.UpdateRotation(false);
 
             while (true)
             {

@@ -99,10 +99,17 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
     }
     */
 
-    public void TweenRotate()
+    public void UpdateRotation(bool useTween)
     {
         var angle = _rotationIndex * 90f;
         var quat = Quaternion.AngleAxis(angle, Vector3.up);
+
+        _origin.rotation = quat;
+
+        if (!useTween)
+        {
+            return;
+        }
 
         if (_tweenRotate.isAlive)
         {
