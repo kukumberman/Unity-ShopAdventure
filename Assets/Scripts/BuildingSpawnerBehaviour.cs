@@ -109,7 +109,7 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
                 var position = GetPhyllotaxisPosition(j++);
                 building.WorldPosition = position;
 
-                if (!_interaction.DoBoxCast(building))
+                if (!_interaction.DoBoxCast(building, true))
                 {
                     break;
                 }

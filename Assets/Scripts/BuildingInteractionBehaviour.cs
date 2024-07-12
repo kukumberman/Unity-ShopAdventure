@@ -252,7 +252,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         }
         else
         {
-            _isPlacementAllowed.Value = !DoBoxCast(_draggedBuilding);
+            _isPlacementAllowed.Value = !DoBoxCast(_draggedBuilding, false);
         }
     }
 
@@ -331,7 +331,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private bool BoxCastObstacleIntersection(
         Vector3 position,
-        BuildingObjectBehaviour buildingToIgnore
+        BuildingObjectBehaviour buildingToIgnore,
+        bool includeFloor
     )
     {
         var halfExtents = _inventoryView.CellSize * 0.5f * Vector3.one;
@@ -357,12 +358,16 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             {
                 return true;
             }
+            else if (collider == _floorMeshCollider && includeFloor)
+            {
+                return true;
+            }
         }
 
         return false;
     }
 
-    public bool DoBoxCast(BuildingObjectBehaviour building)
+    public bool DoBoxCast(BuildingObjectBehaviour building, bool includeFloor)
     {
         for (int i = 0; i < _collidersBuffer.Length; i++)
         {
@@ -384,7 +389,11 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
                 var position = building.GridToLocal(building.RotationIndex, x, y);
 
-                var hasBoxCast = BoxCastObstacleIntersection(origin + position, building);
+                var hasBoxCast = BoxCastObstacleIntersection(
+                    origin + position,
+                    building,
+                    includeFloor
+                );
 
                 if (hasBoxCast)
                 {
