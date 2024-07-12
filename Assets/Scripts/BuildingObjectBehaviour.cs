@@ -104,10 +104,10 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
         var angle = _rotationIndex * 90f;
         var quat = Quaternion.AngleAxis(angle, Vector3.up);
 
-        _origin.rotation = quat;
-
         if (!useTween)
         {
+            _origin.rotation = quat;
+
             return;
         }
 
