@@ -2,6 +2,7 @@ using Game.Managers;
 using Game.States;
 using Injection;
 using Kukumberman.Polyoshapes.Enums;
+using Kukumberman.Polyoshapes.UI;
 
 namespace Kukumberman.Polyoshapes.States
 {
@@ -31,7 +32,7 @@ namespace Kukumberman.Polyoshapes.States
 
         public override void Initialize()
         {
-            //_hudManager.ShowAdditional<GameplayHudMediator>();
+            _hudManager.ShowAdditional(new GameplayHudMediator(_levelIndex));
 
             _cameraBehaviour.SwitchToPoint(StateType.Gameplay);
 
@@ -48,7 +49,7 @@ namespace Kukumberman.Polyoshapes.States
 
             _interactionBehaviour.enabled = false;
 
-            //_hudManager.HideAdditional<GameplayHudMediator>();
+            _hudManager.HideAdditional<GameplayHudMediator>();
         }
     }
 }

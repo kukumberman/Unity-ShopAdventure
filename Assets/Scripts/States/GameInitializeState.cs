@@ -36,7 +36,8 @@ namespace Kukumberman.Polyoshapes.States
             {
                 hudFactory.Bind(typeof(IDisclaimerHudView), () => new DisclaimerHudViewUITK());
                 hudFactory.Bind(typeof(IMainMenuHudView), () => new MainMenuHudViewUITK());
-                //hudFactory.Bind(typeof(IGameplayHudView), () => new GameplayHudViewUITK());
+                hudFactory.Bind(typeof(IGameplayHudView), () => new GameplayHudViewUITK());
+                hudFactory.Bind(typeof(IPauseHudView), () => new PauseHudViewUITK());
             }
 
             _context.Install(hudManager);

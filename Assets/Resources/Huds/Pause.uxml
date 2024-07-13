@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/Data/stylesheet.uss?fileID=7433441132597879392&amp;guid=9d553ab3eaff0534d9b03efdd9115029&amp;type=3#stylesheet" />
+    <ui:VisualElement style="width: 100%; height: 100%;">
+        <ui:VisualElement name="background" style="width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5);">
+            <ui:VisualElement name="ve-buttons" style="position: absolute; width: 500px; left: 100px; top: 50%; translate: 0 -50%;">
+                <ui:Button text="RESUME" name="btn-resume" class="menu-button label-text-shadow label-fredoka" />
+                <ui:Button text="MAIN MENU" name="btn-main-menu" class="menu-button label-text-shadow label-fredoka" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
