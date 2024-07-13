@@ -1,7 +1,7 @@
 using System;
 
 public class ReactiveValue<T>
-    where T : struct
+    where T : struct, IEquatable<T>
 {
     public event Action<T> OnChanged;
 
