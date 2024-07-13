@@ -1,6 +1,8 @@
 :root {
     --hover-duration: 0.15s;
     --hover-easing: ease-in-out-sine;
+    --menu-state-changed-transition-duration: 0.5s;
+    --menu-state-changed-easing: ease-in-out-sine;
 }
 
 .label-fredoka {
@@ -90,4 +92,36 @@
 
 .emoji-hoverable:hover {
     scale: 1.1;
+}
+
+#ve-menu-buttons {
+    width: 450px;
+    position: absolute;
+    left: 50px;
+    bottom: 200px;
+    transition-property: left;
+    transition-duration: var(--menu-state-changed-transition-duration);
+    transition-timing-function: var(--menu-state-changed-easing);
+}
+
+#ve-menu-buttons.hidden {
+    left: -500px;
+}
+
+#ve-level-selection {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 600px;
+    position: absolute;
+    left: 0px;
+    top: 50%;
+    translate: 0px -50%;
+    transition-property: top;
+    transition-duration: var(--menu-state-changed-transition-duration);
+    transition-timing-function: var(--menu-state-changed-easing);
+}
+
+#ve-level-selection.hidden {
+    top: -35%;
 }

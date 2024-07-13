@@ -14,8 +14,21 @@ namespace Kukumberman.Polyoshapes.UI
         public event Action OnCreditsButtonClicked;
         public event Action OnQuitButtonClicked;
         public event Action<int> OnLevelButtonClicked;
+        public event Action OnPreviousPageClicked;
+        public event Action OnNextPageClicked;
+        public event Action OnBackButtonClicked;
 
+        private VisualElement _veMenuButtons;
         private Button _btnPlay;
+        private Button _btnCredits;
+        private Button _btnQuit;
+
+        private VisualElement _veLevelSelection;
+        private VisualElement _veLevelCollection;
+        private Button _btnPreviousPage;
+        private Button _btnNextPage;
+        private Button _btnBack;
+        private Label _labelPageNumber;
 
         private List<VisualElement> _gifElements = new();
         private HashSet<VisualElement> _activeGifElements = new();
@@ -25,11 +38,37 @@ namespace Kukumberman.Polyoshapes.UI
 
         protected override void OnEnable()
         {
+            _veMenuButtons = this.Q<VisualElement>("ve-menu-buttons");
             _btnPlay = this.Q<Button>("btn-play");
+            _btnCredits = this.Q<Button>("btn-credits");
+            _btnQuit = this.Q<Button>("btn-quit");
 
+            _veLevelSelection = this.Q<VisualElement>("ve-level-selection");
+            _veLevelCollection = this.Q<VisualElement>("ve-collection");
+            _btnPreviousPage = this.Q<Button>("btn-page-prev");
+            _btnNextPage = this.Q<Button>("btn-page-next");
+            _btnBack = this.Q<Button>("btn-back");
+            _labelPageNumber = this.Q<Label>("label-page-number");
+
+            Debug.Assert(_veMenuButtons != null);
             Debug.Assert(_btnPlay != null);
+            Debug.Assert(_btnCredits != null);
+            Debug.Assert(_btnQuit != null);
+
+            Debug.Assert(_veLevelSelection != null);
+            Debug.Assert(_veLevelCollection != null);
+            Debug.Assert(_btnPreviousPage != null);
+            Debug.Assert(_btnNextPage != null);
+            Debug.Assert(_btnBack != null);
+            Debug.Assert(_labelPageNumber != null);
 
             _btnPlay.clicked += BtnPlay_clicked;
+            _btnCredits.clicked += BtnCredits_clicked;
+            _btnQuit.clicked += BtnQuit_clicked;
+
+            _btnPreviousPage.clicked += BtnPreviousPage_clicked;
+            _btnNextPage.clicked += BtnNextPage_clicked;
+            _btnBack.clicked += BtnBack_clicked;
 
             this.Query<VisualElement>(className: "gif-hoverable-anim").ToList(_gifElements);
 
@@ -47,23 +86,90 @@ namespace Kukumberman.Polyoshapes.UI
         protected override void OnDisable()
         {
             _btnPlay.clicked -= BtnPlay_clicked;
+            _btnCredits.clicked -= BtnCredits_clicked;
+            _btnQuit.clicked -= BtnQuit_clicked;
 
+            _btnPreviousPage.clicked -= BtnPreviousPage_clicked;
+            _btnNextPage.clicked -= BtnNextPage_clicked;
+            _btnBack.clicked -= BtnBack_clicked;
+
+            _veMenuButtons = null;
             _btnPlay = null;
+            _btnCredits = null;
+            _btnQuit = null;
+
+            _veLevelSelection = null;
+            _veLevelCollection = null;
+            _btnPreviousPage = null;
+            _btnNextPage = null;
+            _btnBack = null;
+            _labelPageNumber = null;
         }
 
         protected override void OnApplyModel(MainMenuHudModel model)
         {
-            //
+            var gridX = model.LevelsPerRow;
+            var gridY = model.LevelsPerPage / model.LevelsPerRow;
+
+            var cellSize = 125f;
+
+            _veLevelCollection.style.width = gridX * cellSize;
+            _veLevelCollection.style.height = gridY * cellSize;
         }
 
         protected override void OnModelChanged(MainMenuHudModel model)
         {
-            //
+            _veMenuButtons.EnableInClassList(
+                "hidden",
+                model.CurrentState != MainMenuHudModel.State.Menu
+            );
+            _veLevelSelection.EnableInClassList(
+                "hidden",
+                model.CurrentState != MainMenuHudModel.State.LevelSelection
+            );
+
+            _labelPageNumber.text = string.Format("{0}/{1}", model.PageIndex + 1, model.PageCount);
+
+            var hasPreviousPage = model.PageIndex > 0;
+            var hasNextPage = model.PageIndex < (model.PageCount - 1);
+
+            _btnPreviousPage.SetEnabled(hasPreviousPage);
+            _btnNextPage.SetEnabled(hasNextPage);
+
+            _btnPreviousPage.pickingMode = hasPreviousPage
+                ? PickingMode.Position
+                : PickingMode.Ignore;
+            _btnNextPage.pickingMode = hasNextPage ? PickingMode.Position : PickingMode.Ignore;
         }
 
         private void BtnPlay_clicked()
         {
-            throw new NotImplementedException();
+            OnPlayButtonClicked.SafeInvoke();
+        }
+
+        private void BtnCredits_clicked()
+        {
+            OnCreditsButtonClicked.SafeInvoke();
+        }
+
+        private void BtnQuit_clicked()
+        {
+            OnQuitButtonClicked.SafeInvoke();
+        }
+
+        private void BtnPreviousPage_clicked()
+        {
+            OnPreviousPageClicked.SafeInvoke();
+        }
+
+        private void BtnNextPage_clicked()
+        {
+            OnNextPageClicked.SafeInvoke();
+        }
+
+        private void BtnBack_clicked()
+        {
+            OnBackButtonClicked.SafeInvoke();
         }
 
         private void MouseEnterEventHandler(MouseEnterEvent evt)

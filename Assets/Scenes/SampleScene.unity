@@ -703,7 +703,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _overrideInitialState: 1
-  _initialState: 0
+  _initialState: 1
   _debugStartLevelIndex: 7
 --- !u!4 &447209936
 Transform:

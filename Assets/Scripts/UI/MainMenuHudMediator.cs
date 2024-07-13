@@ -4,13 +4,24 @@ using Game.Core.UI;
 using Game.States;
 using Game.UI.Hud;
 using Injection;
+using Kukumberman.Polyoshapes.ScriptableObjects;
 using Kukumberman.Polyoshapes.States;
 
 namespace Kukumberman.Polyoshapes.UI
 {
     public sealed class MainMenuHudModel : Observable
     {
-        //
+        public enum State
+        {
+            Menu,
+            LevelSelection,
+        }
+
+        public State CurrentState;
+        public int LevelsPerRow;
+        public int LevelsPerPage;
+        public int PageIndex;
+        public int PageCount;
     }
 
     public interface IMainMenuHudView : IHudWithModel<MainMenuHudModel>
@@ -19,6 +30,9 @@ namespace Kukumberman.Polyoshapes.UI
         event Action OnCreditsButtonClicked;
         event Action OnQuitButtonClicked;
         event Action<int> OnLevelButtonClicked;
+        event Action OnPreviousPageClicked;
+        event Action OnNextPageClicked;
+        event Action OnBackButtonClicked;
     }
 
     public sealed class MainMenuHudMediator : Mediator<IMainMenuHudView>
@@ -26,18 +40,39 @@ namespace Kukumberman.Polyoshapes.UI
         [Inject]
         private GameStateManager _gameStateManager;
 
+        [Inject]
+        private PolyoshapesGameConfigScriptableObject _gameConfig;
+
+        [Inject]
+        private LevelCollectionScriptableObject _levelCollection;
+
         private MainMenuHudModel _viewModel;
+
+        private Pagination _pagination;
 
         protected override void Show()
         {
+            _pagination = new()
+            {
+                PageSize = _gameConfig.Config.LevelsPerPage,
+                Length = _levelCollection.Items.Count,
+            };
+
             _view.OnPlayButtonClicked += View_OnPlayButtonClicked;
             _view.OnCreditsButtonClicked += View_OnCreditsButtonClicked;
             _view.OnQuitButtonClicked += View_OnQuitButtonClicked;
             _view.OnLevelButtonClicked += View_OnLevelButtonClicked;
+            _view.OnPreviousPageClicked += View_OnPreviousPageClicked;
+            _view.OnNextPageClicked += View_OnNextPageClicked;
+            _view.OnBackButtonClicked += View_OnBackButtonClicked;
 
             _viewModel = new MainMenuHudModel()
             {
-                //
+                CurrentState = MainMenuHudModel.State.Menu,
+                LevelsPerRow = _gameConfig.Config.LevelsPerRow,
+                LevelsPerPage = _gameConfig.Config.LevelsPerPage,
+                PageIndex = 0,
+                PageCount = _pagination.GetPageCount(),
             };
 
             _view.Model = _viewModel;
@@ -49,11 +84,16 @@ namespace Kukumberman.Polyoshapes.UI
             _view.OnCreditsButtonClicked -= View_OnCreditsButtonClicked;
             _view.OnQuitButtonClicked -= View_OnQuitButtonClicked;
             _view.OnLevelButtonClicked -= View_OnLevelButtonClicked;
+            _view.OnPreviousPageClicked -= View_OnPreviousPageClicked;
+            _view.OnNextPageClicked -= View_OnNextPageClicked;
+            _view.OnBackButtonClicked -= View_OnBackButtonClicked;
         }
 
         private void View_OnPlayButtonClicked()
         {
-            throw new NotImplementedException();
+            _viewModel.CurrentState = MainMenuHudModel.State.LevelSelection;
+            _viewModel.PageIndex = 0;
+            _viewModel.SetChanged();
         }
 
         private void View_OnCreditsButtonClicked()
@@ -75,6 +115,34 @@ namespace Kukumberman.Polyoshapes.UI
         private void View_OnLevelButtonClicked(int levelIndex)
         {
             _gameStateManager.SwitchToState(new GameplayState(levelIndex));
+        }
+
+        private void View_OnPreviousPageClicked()
+        {
+            if (_viewModel.PageIndex == 0)
+            {
+                return;
+            }
+
+            _viewModel.PageIndex -= 1;
+            _viewModel.SetChanged();
+        }
+
+        private void View_OnNextPageClicked()
+        {
+            if ((_viewModel.PageIndex + 1) == _viewModel.PageCount)
+            {
+                return;
+            }
+
+            _viewModel.PageIndex += 1;
+            _viewModel.SetChanged();
+        }
+
+        private void View_OnBackButtonClicked()
+        {
+            _viewModel.CurrentState = MainMenuHudModel.State.Menu;
+            _viewModel.SetChanged();
         }
     }
 }

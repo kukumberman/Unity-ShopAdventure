@@ -21,5 +21,8 @@ namespace Kukumberman.Polyoshapes.ScriptableObjects
 
         [TextArea(5, 10)]
         public string DisclaimerText;
+
+        public int LevelsPerRow;
+        public int LevelsPerPage;
     }
 }

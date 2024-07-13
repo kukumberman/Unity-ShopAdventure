@@ -2,12 +2,12 @@
     <ui:Template name="UXMLTemplate_LevelButton" src="project://database/Assets/UI%20Toolkit/Data/UXMLTemplate_LevelButton.uxml?fileID=9197481963319205126&amp;guid=19bf539029ac3c241ac95aa522686ac9&amp;type=3#UXMLTemplate_LevelButton" />
     <Style src="project://database/Assets/UI%20Toolkit/Data/stylesheet.uss?fileID=7433441132597879392&amp;guid=9d553ab3eaff0534d9b03efdd9115029&amp;type=3#stylesheet" />
     <ui:VisualElement style="flex-grow: 1; width: 100%; height: 100%;">
-        <ui:VisualElement name="ve-menu-buttons" style="width: 450px; position: absolute; bottom: 200px; left: 50px;">
+        <ui:VisualElement name="ve-menu-buttons">
             <ui:Button text="PLAY" name="btn-play" class="menu-button label-text-shadow label-fredoka" />
             <ui:Button text="CREDITS" name="btn-credits" class="menu-button label-text-shadow label-fredoka" />
             <ui:Button text="QUIT" name="btn-quit" class="menu-button label-text-shadow label-fredoka" />
         </ui:VisualElement>
-        <ui:VisualElement name="ve-level-selection" style="width: 600px; justify-content: center; align-items: center;">
+        <ui:VisualElement name="ve-level-selection">
             <ui:Label tabindex="-1" text="Select Level" class="label-text-shadow label-fredoka" style="font-size: 69px; color: rgb(255, 255, 255); -unity-text-align: middle-center;" />
             <ui:VisualElement name="ve-collection" style="flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; width: 500px;">
                 <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
@@ -22,7 +22,7 @@
                 <ui:Label tabindex="-1" text="1/10" name="label-page-number" class="label-text-shadow label-fredoka" style="font-size: 69px; color: rgb(255, 255, 255); -unity-text-align: middle-center; margin-right: 25px; margin-left: 25px;" />
                 <ui:Button text="&gt;" name="btn-page-next" class="menu-button label-text-shadow label-fredoka" />
             </ui:VisualElement>
-            <ui:Button text="BACK" name="btn-back" class="menu-button label-text-shadow label-fredoka" />
+            <ui:Button text="BACK" name="btn-back" class="menu-button label-text-shadow label-fredoka" style="font-size: 60px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
         </ui:VisualElement>
         <ui:VisualElement name="ve-logo" style="position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Design/logo.png?fileID=21300000&amp;guid=afad4cff46f11b747a6012f851438cc2&amp;type=3#logo&quot;); width: 800px; height: 400px; right: 0; transform-origin: center;">
             <ui:VisualElement name="face-with-tears-of-joy_1f602_128px_fx" class="gif-hoverable-anim emoji-hoverable" style="width: 111px; height: 111px; left: 138px; position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Gif/face-with-tears-of-joy_1f602_128.magic.gif?fileID=164342612045924843&amp;guid=b39b8d00aee85254a9205d25d47fcb06&amp;type=3#face-with-tears-of-joy_1f602_128.magic_Sprite_0&quot;); top: 133px; rotate: -5deg;" />
