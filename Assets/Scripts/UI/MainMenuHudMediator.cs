@@ -49,6 +49,9 @@ namespace Kukumberman.Polyoshapes.UI
         [Inject]
         private LevelCollectionScriptableObject _levelCollection;
 
+        [Inject]
+        private PolyoshapesGameModel _gameModel;
+
         private MainMenuHudModel _viewModel;
 
         private Pagination _pagination;
@@ -180,12 +183,17 @@ namespace Kukumberman.Polyoshapes.UI
                 var model = _viewModel.LevelButtonModels[i];
                 model.LevelIndex = levelIndex;
 
-                // todo: check for completion
-
                 var level = _levelCollection.Items[levelIndex];
                 if (level.Items.Count > 0)
                 {
-                    model.CurrentState = LevelButtonVisualElementModel.State.Default;
+                    if (_gameModel.CompletedLevels.Contains(level.Id))
+                    {
+                        model.CurrentState = LevelButtonVisualElementModel.State.Completed;
+                    }
+                    else
+                    {
+                        model.CurrentState = LevelButtonVisualElementModel.State.Default;
+                    }
                 }
                 else
                 {
