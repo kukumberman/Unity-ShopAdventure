@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class ShapeScriptableObject : ScriptableObject, IShape
 {
     [SerializeField]
-    private RawShape _shape;
+    private RawShape _shape = new();
 
     public int Width => _shape.Width;
 
@@ -42,10 +42,5 @@ public sealed class ShapeScriptableObject : ScriptableObject, IShape
     public void CreateFromSprite(Sprite sprite)
     {
         ShapeUnityUtility.FillShapeFromSprite(sprite, _shape);
-    }
-
-    public void SetShape(RawShape shape)
-    {
-        _shape = shape;
     }
 }

@@ -41,6 +41,8 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
 
     private GameObject _contourContent;
 
+    private Mesh _combinedMesh;
+
     private List<Vector3> _vertexBuffer;
     private List<int> _triangleBuffer;
     private List<Vector2> _uvBuffer;
@@ -57,6 +59,11 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
 
     private void CreateStorage()
     {
+        if (_idToTilePrefab.Count > 0)
+        {
+            return;
+        }
+
         for (int i = 0, length = _tileStorage.childCount; i < length; i++)
         {
             var child = _tileStorage.GetChild(i);
@@ -67,7 +74,12 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
 
     private void InflateShape()
     {
-        var rawShape = new RawShape();
+        if (_shapeInflated == null)
+        {
+            _shapeInflated = ScriptableObject.CreateInstance<ShapeScriptableObject>();
+        }
+
+        IShape rawShape = _shapeInflated;
 
         rawShape.Resize(_shape.Width + 2, _shape.Height + 2);
 
@@ -83,9 +95,6 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
                 rawShape.SetCellAt(x, y, value);
             }
         }
-
-        _shapeInflated = ScriptableObject.CreateInstance<ShapeScriptableObject>();
-        _shapeInflated.SetShape(rawShape);
     }
 
     private void CreateContour()
@@ -115,15 +124,20 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
             _uvBuffer = new();
             _normalBuffer = new();
 
-            var mesh = CreateContourCombinedMesh();
+            if (_combinedMesh != null)
+            {
+                Destroy(_combinedMesh);
+            }
 
-            mesh.name = nameof(TileContourGeneratorBehaviour) + ".CombinedMesh";
+            _combinedMesh = CreateContourCombinedMesh();
 
-            _combinedMeshFilter.sharedMesh = mesh;
+            _combinedMesh.name = nameof(TileContourGeneratorBehaviour) + ".CombinedMesh";
+
+            _combinedMeshFilter.sharedMesh = _combinedMesh;
 
             if (_combinedMeshFilter.TryGetComponent<MeshCollider>(out var meshCollider))
             {
-                meshCollider.sharedMesh = mesh;
+                meshCollider.sharedMesh = _combinedMesh;
             }
         }
         else
@@ -169,6 +183,11 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
 
     private void CreateContourPerObject()
     {
+        if (_contourContent != null)
+        {
+            Destroy(_contourContent);
+        }
+
         _contourContent = new GameObject();
         _contourContent.transform.SetParent(transform);
 
