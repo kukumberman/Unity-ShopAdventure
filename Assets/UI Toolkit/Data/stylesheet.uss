@@ -42,7 +42,7 @@
     transition-timing-function: var(--hover-easing);
 }
 
-.level-button:hover {
+.level-button.not-locked:hover {
     scale: 1.1;
 }
 
@@ -54,7 +54,7 @@
     transition-timing-function: var(--hover-easing);
 }
 
-.level-button:hover Label {
+.level-button.not-locked:hover Label {
     color: yellow;
 }
 
@@ -65,7 +65,7 @@
     transition-timing-function: var(--hover-easing);
 }
 
-.level-button:hover > #ve-outline {
+.level-button.not-locked:hover > #ve-outline {
     border-color: yellow;
 }
 

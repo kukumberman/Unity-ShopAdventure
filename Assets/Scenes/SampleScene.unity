@@ -705,6 +705,10 @@ MonoBehaviour:
   _overrideInitialState: 1
   _initialState: 1
   _debugStartLevelIndex: 7
+  _resourceMap:
+    _serializedList:
+    - Key: UXMLTemplate_LevelButton
+      Value: {fileID: 9197481963319205126, guid: 19bf539029ac3c241ac95aa522686ac9, type: 3}
 --- !u!4 &447209936
 Transform:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.UI.Hud;
+using Injection;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -30,14 +31,22 @@ namespace Kukumberman.Polyoshapes.UI
         private Button _btnBack;
         private Label _labelPageNumber;
 
+        private List<LevelButtonVisualElement> _levelButtons = new();
+
         private List<VisualElement> _gifElements = new();
         private HashSet<VisualElement> _activeGifElements = new();
 
         private UnityGifStorage _gifStorage;
         private UIDocument _document;
 
+        private VisualTreeAsset _uxmlLevelButton;
+
         protected override void OnEnable()
         {
+            var resourceMap = Context.Current.Get<PolyoshapesStartBehaviour>().ResourceMap;
+
+            _uxmlLevelButton = resourceMap["UXMLTemplate_LevelButton"] as VisualTreeAsset;
+
             _veMenuButtons = this.Q<VisualElement>("ve-menu-buttons");
             _btnPlay = this.Q<Button>("btn-play");
             _btnCredits = this.Q<Button>("btn-credits");
@@ -115,6 +124,20 @@ namespace Kukumberman.Polyoshapes.UI
 
             _veLevelCollection.style.width = gridX * cellSize;
             _veLevelCollection.style.height = gridY * cellSize;
+
+            _veLevelCollection.Clear();
+
+            for (int i = 0; i < model.LevelButtonModels.Length; i++)
+            {
+                var levelButton = _uxmlLevelButton.Instantiate()[0] as LevelButtonVisualElement;
+
+                levelButton.RegisterCallback<ClickEvent>(ClickEventHandler);
+
+                levelButton.Model = model.LevelButtonModels[i];
+
+                _veLevelCollection.Add(levelButton);
+                _levelButtons.Add(levelButton);
+            }
         }
 
         protected override void OnModelChanged(MainMenuHudModel model)
@@ -170,6 +193,15 @@ namespace Kukumberman.Polyoshapes.UI
         private void BtnBack_clicked()
         {
             OnBackButtonClicked.SafeInvoke();
+        }
+
+        private void ClickEventHandler(ClickEvent evt)
+        {
+            var element = evt.currentTarget as LevelButtonVisualElement;
+
+            var levelIndex = element.Model.LevelIndex;
+
+            OnLevelButtonClicked.SafeInvoke(levelIndex);
         }
 
         private void MouseEnterEventHandler(MouseEnterEvent evt)

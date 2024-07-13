@@ -22,6 +22,9 @@ namespace Kukumberman.Polyoshapes.UI
         public int LevelsPerPage;
         public int PageIndex;
         public int PageCount;
+
+        public int VisibleLevelCount;
+        public LevelButtonVisualElementModel[] LevelButtonModels;
     }
 
     public interface IMainMenuHudView : IHudWithModel<MainMenuHudModel>
@@ -73,7 +76,16 @@ namespace Kukumberman.Polyoshapes.UI
                 LevelsPerPage = _gameConfig.Config.LevelsPerPage,
                 PageIndex = 0,
                 PageCount = _pagination.GetPageCount(),
+                VisibleLevelCount = 0,
+                LevelButtonModels = new LevelButtonVisualElementModel[_pagination.PageSize],
             };
+
+            for (int i = 0; i < _viewModel.LevelButtonModels.Length; i++)
+            {
+                _viewModel.LevelButtonModels[i] = new LevelButtonVisualElementModel();
+            }
+
+            FillLevelButtonModels();
 
             _view.Model = _viewModel;
         }
@@ -93,6 +105,7 @@ namespace Kukumberman.Polyoshapes.UI
         {
             _viewModel.CurrentState = MainMenuHudModel.State.LevelSelection;
             _viewModel.PageIndex = 0;
+            FillLevelButtonModels();
             _viewModel.SetChanged();
         }
 
@@ -114,6 +127,13 @@ namespace Kukumberman.Polyoshapes.UI
 
         private void View_OnLevelButtonClicked(int levelIndex)
         {
+            var level = _levelCollection.Items[levelIndex];
+
+            if (level.Items.Count == 0)
+            {
+                return;
+            }
+
             _gameStateManager.SwitchToState(new GameplayState(levelIndex));
         }
 
@@ -125,6 +145,7 @@ namespace Kukumberman.Polyoshapes.UI
             }
 
             _viewModel.PageIndex -= 1;
+            FillLevelButtonModels();
             _viewModel.SetChanged();
         }
 
@@ -136,6 +157,7 @@ namespace Kukumberman.Polyoshapes.UI
             }
 
             _viewModel.PageIndex += 1;
+            FillLevelButtonModels();
             _viewModel.SetChanged();
         }
 
@@ -143,6 +165,35 @@ namespace Kukumberman.Polyoshapes.UI
         {
             _viewModel.CurrentState = MainMenuHudModel.State.Menu;
             _viewModel.SetChanged();
+        }
+
+        private void FillLevelButtonModels()
+        {
+            _pagination.GetPage(_viewModel.PageIndex, out var startIndex, out var count);
+
+            _viewModel.VisibleLevelCount = count;
+
+            for (int i = 0; i < count; i++)
+            {
+                var levelIndex = i + startIndex;
+
+                var model = _viewModel.LevelButtonModels[i];
+                model.LevelIndex = levelIndex;
+
+                // todo: check for completion
+
+                var level = _levelCollection.Items[levelIndex];
+                if (level.Items.Count > 0)
+                {
+                    model.CurrentState = LevelButtonVisualElementModel.State.Default;
+                }
+                else
+                {
+                    model.CurrentState = LevelButtonVisualElementModel.State.Locked;
+                }
+
+                model.SetChanged();
+            }
         }
     }
 }
