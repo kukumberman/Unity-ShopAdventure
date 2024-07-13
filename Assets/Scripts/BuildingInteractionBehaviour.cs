@@ -6,6 +6,9 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     private float _verticalOffset = 1;
 
     [SerializeField]
+    private float _lerpFactor = 1;
+
+    [SerializeField]
     private InventoryViewWorldSpace _inventoryView;
 
     [SerializeField]
@@ -27,6 +30,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     private Vector2Int _previousMouseGridPosition;
 
     private Vector2Int _shapeTopLeftGridPosition;
+
+    private Vector3 _targetPosition;
 
     private ReactiveValue<bool> _isPlacementAllowed = new(false);
     private ReactiveValue<bool> _mouseInsidePolygon = new(false);
@@ -114,6 +119,12 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             }
 
             HandleMouseMovement();
+
+            _draggedBuilding.WorldPosition = Vector3.Lerp(
+                _draggedBuilding.WorldPosition,
+                _targetPosition,
+                _lerpFactor * 50 * Time.deltaTime
+            );
         }
 
         if (Input.GetKeyDown(KeyCode.Mouse0))
@@ -133,7 +144,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         {
             var position = GetSnappedPositionXZ(_mouseGridPosition);
             position.y = GetVerticalPositionY(false);
-            _draggedBuilding.TweenSnapPosition(position);
+            _targetPosition = position;
         }
     }
 
@@ -227,14 +238,14 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         {
             var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
             snappedPosition.y = GetVerticalPositionY(false);
-            _draggedBuilding.TweenSnapPosition(snappedPosition);
+            _targetPosition = snappedPosition;
         }
         else if (!_mouseInsidePolygon.Value)
         {
             var worldPosition = position;
             worldPosition.y = GetVerticalPositionY(false);
 
-            _draggedBuilding.transform.position = worldPosition;
+            _targetPosition = worldPosition;
         }
 
         _shapeTopLeftGridPosition = _mouseGridPosition - _draggedBuilding.Pivot;
@@ -319,7 +330,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         var snappedPosition = GetSnappedPositionXZ(_mouseGridPosition);
         snappedPosition.y = GetVerticalPositionY(false);
 
-        building.TweenSnapPosition(snappedPosition);
+        _targetPosition = snappedPosition;
     }
 
     private void OnDeselect(BuildingObjectBehaviour building, bool insideInventory)

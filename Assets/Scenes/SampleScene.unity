@@ -703,7 +703,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _overrideInitialState: 1
-  _initialState: 1
+  _initialState: 2
   _debugStartLevelIndex: 7
 --- !u!4 &447209936
 Transform:
@@ -1586,6 +1586,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _verticalOffset: 0.25
+  _lerpFactor: 0.25
   _inventoryView: {fileID: 1642859241}
   _floorMeshCollider: {fileID: 862022806}
   _tileContourMeshCollider: {fileID: 1933676072}
