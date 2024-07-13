@@ -80,3 +80,14 @@
     transition-duration: var(--hover-duration);
     transition-timing-function: var(--hover-easing);
 }
+
+.emoji-hoverable {
+    scale: 1;
+    transition-property: scale;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--hover-easing);
+}
+
+.emoji-hoverable:hover {
+    scale: 1.1;
+}

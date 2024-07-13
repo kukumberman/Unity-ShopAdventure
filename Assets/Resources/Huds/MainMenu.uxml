@@ -24,6 +24,9 @@
             </ui:VisualElement>
             <ui:Button text="BACK" name="btn-back" class="menu-button label-text-shadow label-fredoka" />
         </ui:VisualElement>
-        <ui:VisualElement name="ve-logo" style="position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Design/logo%20and%20emoji.png?fileID=21300000&amp;guid=6b0e9457b9a10b94bb79fd7ff71bfcd5&amp;type=3#logo and emoji&quot;); width: 800px; height: 400px; right: 0; transform-origin: center;" />
+        <ui:VisualElement name="ve-logo" style="position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Design/logo.png?fileID=21300000&amp;guid=afad4cff46f11b747a6012f851438cc2&amp;type=3#logo&quot;); width: 800px; height: 400px; right: 0; transform-origin: center;">
+            <ui:VisualElement name="face-with-tears-of-joy_1f602_128px_fx" class="gif-hoverable-anim emoji-hoverable" style="width: 111px; height: 111px; left: 138px; position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Gif/face-with-tears-of-joy_1f602_128.magic.gif?fileID=164342612045924843&amp;guid=b39b8d00aee85254a9205d25d47fcb06&amp;type=3#face-with-tears-of-joy_1f602_128.magic_Sprite_0&quot;); top: 133px; rotate: -5deg;" />
+            <ui:VisualElement name="clown-face_1f921_128px_fx" class="gif-hoverable-anim emoji-hoverable" style="width: 111px; height: 111px; left: 537px; position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Gif/clown-face_1f921_128.magic.gif?fileID=164342612045924843&amp;guid=d8e98fe5b6280fe43a4a615cd29411b9&amp;type=3#clown-face_1f921_128.magic_Sprite_0&quot;); top: 155px; rotate: 10deg;" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

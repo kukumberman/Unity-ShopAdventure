@@ -50,7 +50,7 @@ public sealed class GifScriptableObject : ScriptableObject
                     frame.Apply();
 
                     gif.Textures.Add(frame);
-                    gif.Delays.Add(image.SafeDelaySeconds * 100); // More about SafeDelay below
+                    gif.Delays.Add(image.SafeDelaySeconds * 1000); // More about SafeDelay below
                     break;
 
                 case GifStream.Token.Comment:
