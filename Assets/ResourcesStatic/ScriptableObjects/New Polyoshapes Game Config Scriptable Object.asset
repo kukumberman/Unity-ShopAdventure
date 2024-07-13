@@ -16,9 +16,10 @@ MonoBehaviour:
     DisclaimerDuration: 2
     DisclaimerText: "<space=1em>\"Welcome to like a capitalistic free market society,
       where people are allowed to create things that they want to create and then
-      sell them to people.\r\n<space=1em>If you're an indie developer and somebody
-      is saying \"you're creating a clone, you should change this and that, so it's
-      not like this game and that game\" - block out all the fucking noise, create
-      what you want to create, because at the end of the day none of this shit is
-      going to matter in a 100 years, spend the time creating things that you want
-      to make and fuck everybody else.\" \u2014 Bigfry"
+      sell them to people.\r                                                                                                  
+      \n<space=1em>If you're an indie developer and somebody is saying \"you're creating
+      a clone, you should change this and that, so it's not like this game and that
+      game\" - block out all the fucking noise, create what you want to create, because
+      at the end of the day none of this shit is going to matter in a 100 years,
+      spend the time creating things that you want to make and fuck everybody else.\"
+      - Bigfry"
