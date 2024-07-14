@@ -50,7 +50,10 @@ namespace Kukumberman.Polyoshapes.UI
 
         protected override void OnDisable()
         {
-            _gifStorage.StopCoroutine(_coroutine);
+            if (_coroutine != null)
+            {
+                _gifStorage.StopCoroutine(_coroutine);
+            }
 
             _btnPause.UnregisterCallback<ClickEvent>(BtnPause_clicked);
             _btnRestart.UnregisterCallback<ClickEvent>(BtnRestart_clicked);
