@@ -211,13 +211,11 @@ namespace Kukumberman.Polyoshapes.UI
 
         private void EditorOnly__Timer_TICK()
         {
-#if UNITY_EDITOR
             if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Space))
             {
                 _view.ShowLevelCompletedEmoji();
                 PlayParticleSystem();
             }
-#endif
         }
 
         private void PlayParticleSystem()
