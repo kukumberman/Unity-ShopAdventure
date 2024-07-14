@@ -41,6 +41,9 @@ namespace Kukumberman.Polyoshapes.UI
         private LevelCollectionScriptableObject _levelCollection;
 
         [Inject]
+        private PolyoshapesGameModel _gameModel;
+
+        [Inject]
         private Timer _timer;
 
         private GameplayHudModel _viewModel;
@@ -106,6 +109,13 @@ namespace Kukumberman.Polyoshapes.UI
             _viewModel.SetChanged();
 
             _view.ShowLevelCompletedEmoji();
+
+            var level = _levelCollection.Items[_levelIndex];
+            if (!_gameModel.CompletedLevels.Contains(level.Id))
+            {
+                _gameModel.CompletedLevels.Add(level.Id);
+                _gameModel.Save();
+            }
         }
 
         private void InteractionBehaviour_OnSelected()
