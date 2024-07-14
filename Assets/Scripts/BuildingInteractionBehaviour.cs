@@ -13,6 +13,9 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     private float _lerpFactor = 1;
 
     [SerializeField]
+    private LayerMask _boxCastLayerMask;
+
+    [SerializeField]
     private InventoryViewWorldSpace _inventoryView;
 
     [SerializeField]
@@ -373,7 +376,14 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     {
         var halfExtents = _inventoryView.CellSize * 0.5f * Vector3.one;
 
-        var amount = Physics.OverlapBoxNonAlloc(position, halfExtents, _collidersBuffer);
+        //var mask = ~(1 << BuildingObjectBehaviour.ColliderLayer);
+        var amount = Physics.OverlapBoxNonAlloc(
+            position,
+            halfExtents,
+            _collidersBuffer,
+            Quaternion.identity,
+            _boxCastLayerMask
+        );
 
         for (int i = 0; i < amount; i++)
         {

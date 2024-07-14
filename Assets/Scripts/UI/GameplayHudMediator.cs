@@ -44,6 +44,9 @@ namespace Kukumberman.Polyoshapes.UI
         private PolyoshapesGameModel _gameModel;
 
         [Inject]
+        private PolyoshapesStartBehaviour _game;
+
+        [Inject]
         private Timer _timer;
 
         private GameplayHudModel _viewModel;
@@ -109,6 +112,7 @@ namespace Kukumberman.Polyoshapes.UI
             _viewModel.SetChanged();
 
             _view.ShowLevelCompletedEmoji();
+            PlayParticleSystem();
 
             var level = _levelCollection.Items[_levelIndex];
             if (!_gameModel.CompletedLevels.Contains(level.Id))
@@ -211,8 +215,28 @@ namespace Kukumberman.Polyoshapes.UI
             if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Space))
             {
                 _view.ShowLevelCompletedEmoji();
+                PlayParticleSystem();
             }
 #endif
+        }
+
+        private void PlayParticleSystem()
+        {
+            if (!_game.ResourceMap.TryGetValue("Level Particle System", out var obj))
+            {
+                return;
+            }
+
+            var particleSystem = (
+                obj as UnityEngine.GameObject
+            ).GetComponent<UnityEngine.ParticleSystem>();
+
+            if (particleSystem == null)
+            {
+                return;
+            }
+
+            particleSystem.Play();
         }
     }
 }

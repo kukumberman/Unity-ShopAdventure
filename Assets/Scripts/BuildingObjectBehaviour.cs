@@ -3,6 +3,8 @@ using PrimeTween;
 
 public sealed class BuildingObjectBehaviour : MonoBehaviour
 {
+    public static int ColliderLayer = 4;
+
     public static float CellSize;
 
     [SerializeField]
@@ -64,7 +66,6 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
         }
     }
 
-    /*
     public void CreateColliders()
     {
         var shape = StaticItem.GetRotatedShape(0);
@@ -76,6 +77,7 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
         var size = new Vector3(CellSize, CellSize, CellSize);
 
         var container = new GameObject();
+        container.layer = ColliderLayer;
 
         var count = 0;
 
@@ -100,7 +102,6 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
 
         container.transform.SetParent(_origin, false);
     }
-    */
 
     public void UpdateRotation(bool useTween)
     {

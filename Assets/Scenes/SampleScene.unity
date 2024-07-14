@@ -709,6 +709,8 @@ MonoBehaviour:
     _serializedList:
     - Key: UXMLTemplate_LevelButton
       Value: {fileID: 9197481963319205126, guid: 19bf539029ac3c241ac95aa522686ac9, type: 3}
+    - Key: Level Particle System
+      Value: {fileID: 2036191402}
 --- !u!4 &447209936
 Transform:
   m_ObjectHideFlags: 0
@@ -1591,6 +1593,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _verticalOffset: 0.25
   _lerpFactor: 0.25
+  _boxCastLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
   _inventoryView: {fileID: 1642859241}
   _floorMeshCollider: {fileID: 862022806}
   _tileContourMeshCollider: {fileID: 1933676072}
@@ -3035,7 +3040,8 @@ GameObject:
   - component: {fileID: 2009483479}
   - component: {fileID: 2009483478}
   - component: {fileID: 2009483477}
-  m_Layer: 0
+  - component: {fileID: 2009483480}
+  m_Layer: 4
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3107,6 +3113,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &2009483480
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2009483475}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2036191402 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6703885965669814754, guid: 896b81ef2efddc5429cdca683fed05af, type: 3}
+  m_PrefabInstance: {fileID: 6576395080321365490}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2098763257
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3169,6 +3202,35 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4467138112451190354, guid: 0d809077d1fcd9c45a38b7a5962cf797, type: 3}
   m_PrefabInstance: {fileID: 2098763257}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6576395080321365490
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2676591192664066353, guid: 896b81ef2efddc5429cdca683fed05af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2676591192664066353, guid: 896b81ef2efddc5429cdca683fed05af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2676591192664066353, guid: 896b81ef2efddc5429cdca683fed05af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6703885965669814754, guid: 896b81ef2efddc5429cdca683fed05af, type: 3}
+      propertyPath: m_Name
+      value: Level Particle System
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 896b81ef2efddc5429cdca683fed05af, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3186,3 +3248,4 @@ SceneRoots:
   - {fileID: 297929277}
   - {fileID: 447209936}
   - {fileID: 1401770762}
+  - {fileID: 6576395080321365490}

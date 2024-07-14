@@ -185,6 +185,7 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
         building.StaticItem = staticItem;
         building.DynamicItemId = null;
         building.CreatePivots();
+        building.CreateColliders();
 
         _buildings.Add(building);
 
