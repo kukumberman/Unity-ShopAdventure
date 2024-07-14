@@ -133,12 +133,15 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
         for (int i = 0; i < level.Items.Count; i++)
         {
             var building = CreateBuildingFromStaticItem(level.Items[i]);
-            building.RotationIndex = 0;
+            building.RotationIndex = i % 4;
             building.UpdateRotation(false);
 
             while (true)
             {
                 var position = GetPhyllotaxisPosition(j++);
+                var gridPosition = _inventoryView.WorldPositionToGrid(position);
+                position = _interaction.GetSnappedPositionXZ(gridPosition);
+                position.y = _interaction.GetVerticalPositionY(true);
                 building.WorldPosition = position;
 
                 if (!_interaction.DoBoxCast(building, true))
