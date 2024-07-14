@@ -9,6 +9,7 @@ namespace Kukumberman.Polyoshapes.UI
 {
     public sealed class DisclaimerHudModel : Observable
     {
+        public string DisclaimerTitle;
         public string DisclaimerText;
     }
 
@@ -34,6 +35,7 @@ namespace Kukumberman.Polyoshapes.UI
 
             _view.Model = new DisclaimerHudModel
             {
+                DisclaimerTitle = _gameConfig.Config.DisclaimerTitle,
                 DisclaimerText = _gameConfig.Config.DisclaimerText,
             };
         }

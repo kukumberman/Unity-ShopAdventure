@@ -19,6 +19,8 @@ namespace Kukumberman.Polyoshapes.ScriptableObjects
         [Tooltip("Value in seconds")]
         public float DisclaimerDuration;
 
+        public string DisclaimerTitle;
+
         [TextArea(5, 10)]
         public string DisclaimerText;
 

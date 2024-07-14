@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Config:
     DisclaimerDuration: 2
+    DisclaimerTitle: WISE MAN SAID...
     DisclaimerText: "<space=1em>\"Welcome to like a capitalistic free market society,
       where people are allowed to create things that they want to create and then
       sell them to people.\r                                                                                                  

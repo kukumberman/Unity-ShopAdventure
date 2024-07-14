@@ -111,6 +111,7 @@ namespace Kukumberman.Polyoshapes.UI
 
         protected override void OnModelChanged(DisclaimerHudModel model)
         {
+            _labelTitle.text = model.DisclaimerTitle;
             _labelQuote.text = model.DisclaimerText;
         }
 
