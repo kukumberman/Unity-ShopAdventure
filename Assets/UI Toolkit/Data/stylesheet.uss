@@ -77,7 +77,7 @@
 .generic-button > .generic-button-bottom-label {
     position: absolute;
     left: 50%;
-    bottom: -10px;
+    bottom: 0;
     translate: -50% 100%;
     margin: 0;
     padding: 0;

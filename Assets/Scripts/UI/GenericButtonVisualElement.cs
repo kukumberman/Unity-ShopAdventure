@@ -52,7 +52,7 @@ public sealed class GenericButtonVisualElement : VisualElement
 
         _icon = new VisualElement();
         _icon.AddToClassList("generic-button-icon");
-        _icon.AddToClassList("todo");
+        _icon.AddToClassList("<placeholder>");
 
         outline.Add(_icon);
         Add(outline);
