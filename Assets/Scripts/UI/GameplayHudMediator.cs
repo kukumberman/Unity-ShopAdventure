@@ -1,5 +1,6 @@
 using System;
 using Core;
+using Game.Core;
 using Game.Core.UI;
 using Game.Managers;
 using Game.States;
@@ -21,6 +22,8 @@ namespace Kukumberman.Polyoshapes.UI
         event Action OnPauseButtonClicked;
         event Action OnRestartButtonClicked;
         event Action OnNextLevelButtonClicked;
+
+        void ShowLevelCompletedEmoji();
     }
 
     public sealed class GameplayHudMediator : Mediator<IGameplayHudView>
@@ -36,6 +39,9 @@ namespace Kukumberman.Polyoshapes.UI
 
         [Inject]
         private LevelCollectionScriptableObject _levelCollection;
+
+        [Inject]
+        private Timer _timer;
 
         private GameplayHudModel _viewModel;
 
@@ -68,10 +74,14 @@ namespace Kukumberman.Polyoshapes.UI
             };
 
             _view.Model = _viewModel;
+
+            _timer.TICK += EditorOnly__Timer_TICK;
         }
 
         protected override void Hide()
         {
+            _timer.TICK -= EditorOnly__Timer_TICK;
+
             _interactionBehaviour.OnLevelCompleted -= InteractionBehaviour_OnLevelCompleted;
             _interactionBehaviour.OnSelected -= InteractionBehaviour_OnSelected;
 
@@ -94,6 +104,8 @@ namespace Kukumberman.Polyoshapes.UI
             _viewModel.DisplayNextLevelButton = HasNextLevel();
             _viewModel.DisplayRestartLevelButton = false;
             _viewModel.SetChanged();
+
+            _view.ShowLevelCompletedEmoji();
         }
 
         private void InteractionBehaviour_OnSelected()
@@ -181,6 +193,16 @@ namespace Kukumberman.Polyoshapes.UI
             }
 
             return true;
+        }
+
+        private void EditorOnly__Timer_TICK()
+        {
+#if UNITY_EDITOR
+            if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Space))
+            {
+                _view.ShowLevelCompletedEmoji();
+            }
+#endif
         }
     }
 }

@@ -6,5 +6,6 @@
         <GenericButtonVisualElement LabelText="Pause" IconClassName="icon-pause" name="btn-pause" />
         <GenericButtonVisualElement LabelText="Next" IconClassName="icon-arrow-forward" name="btn-level-next" />
         <GenericButtonVisualElement LabelText="Reset" IconClassName="icon-restart" name="btn-restart" />
+        <ui:VisualElement name="partying-face_1f973_256px_fx" class="emoji-level-completed" style="background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Emojis/partying-face_1f973.png?fileID=21300000&amp;guid=0cac373338bc8fa46b634d8361c41267&amp;type=3#partying-face_1f973&quot;); width: 250px; height: 250px;" />
     </ui:VisualElement>
 </ui:UXML>

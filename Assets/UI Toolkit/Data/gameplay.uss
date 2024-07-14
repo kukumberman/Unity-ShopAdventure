@@ -29,3 +29,18 @@
 #btn-restart.hidden {
     top: -200px;
 }
+
+.emoji-level-completed {
+    position: absolute;
+    left: 100px;
+    bottom: 300px;
+    rotate: 0deg;
+    transition-property: left, rotate;
+    transition-duration: 0.5s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.emoji-level-completed.hidden {
+    left: -300px;
+    rotate: -40deg;
+}

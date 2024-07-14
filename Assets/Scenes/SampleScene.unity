@@ -2019,6 +2019,7 @@ MonoBehaviour:
   _binaryTextAssets:
   - {fileID: 4900000, guid: d44ee00a85691af4bac43059b7b70078, type: 3}
   - {fileID: 4900000, guid: 9fb08d5354de4fa45aae1dd91513c893, type: 3}
+  - {fileID: 4900000, guid: 8fb3d97e8e3b99b42b8b551e65948d5c, type: 3}
 --- !u!4 &1401770762
 Transform:
   m_ObjectHideFlags: 0
