@@ -12,6 +12,8 @@ namespace Kukumberman.Polyoshapes.UI
     public sealed class GameplayHudModel : Observable
     {
         public int LevelIndex;
+        public bool DisplayNextLevelButton;
+        public bool DisplayRestartLevelButton;
     }
 
     public interface IGameplayHudView : IHudWithModel<GameplayHudModel>
@@ -29,9 +31,17 @@ namespace Kukumberman.Polyoshapes.UI
         [Inject]
         private GameStateManager _gameStateManager;
 
+        [Inject]
+        private BuildingInteractionBehaviour _interactionBehaviour;
+
+        [Inject]
+        private LevelCollectionScriptableObject _levelCollection;
+
         private GameplayHudModel _viewModel;
 
         private PauseHudMediator _pauseHud;
+
+        private bool _lastInteractionState;
 
         private readonly int _levelIndex;
 
@@ -42,6 +52,9 @@ namespace Kukumberman.Polyoshapes.UI
 
         protected override void Show()
         {
+            _interactionBehaviour.OnLevelCompleted += InteractionBehaviour_OnLevelCompleted;
+            _interactionBehaviour.OnSelected += InteractionBehaviour_OnSelected;
+
             _view.OnPauseButtonClicked += View_OnPauseButtonClicked;
             _view.OnRestartButtonClicked += View_OnRestartButtonClicked;
             _view.OnNextLevelButtonClicked += View_OnNextLevelButtonClicked;
@@ -50,6 +63,8 @@ namespace Kukumberman.Polyoshapes.UI
             {
                 //
                 LevelIndex = _levelIndex,
+                DisplayNextLevelButton = false,
+                DisplayRestartLevelButton = false,
             };
 
             _view.Model = _viewModel;
@@ -57,6 +72,9 @@ namespace Kukumberman.Polyoshapes.UI
 
         protected override void Hide()
         {
+            _interactionBehaviour.OnLevelCompleted -= InteractionBehaviour_OnLevelCompleted;
+            _interactionBehaviour.OnSelected -= InteractionBehaviour_OnSelected;
+
             _view.OnPauseButtonClicked -= View_OnPauseButtonClicked;
             _view.OnRestartButtonClicked -= View_OnRestartButtonClicked;
             _view.OnNextLevelButtonClicked -= View_OnNextLevelButtonClicked;
@@ -69,22 +87,56 @@ namespace Kukumberman.Polyoshapes.UI
             }
         }
 
+        private void InteractionBehaviour_OnLevelCompleted()
+        {
+            _interactionBehaviour.enabled = false;
+
+            _viewModel.DisplayNextLevelButton = HasNextLevel();
+            _viewModel.DisplayRestartLevelButton = false;
+            _viewModel.SetChanged();
+        }
+
+        private void InteractionBehaviour_OnSelected()
+        {
+            _viewModel.DisplayRestartLevelButton = true;
+            _viewModel.SetChanged();
+        }
+
         private void View_OnPauseButtonClicked()
         {
             _pauseHud = _hudManager.ShowAdditional<PauseHudMediator>();
 
             _pauseHud.OnResumeClicked += PauseHud_OnResumeClicked;
             _pauseHud.OnMainMenuClicked += PauseHud_OnMainMenuClicked;
+
+            _lastInteractionState = _interactionBehaviour.enabled;
+            _interactionBehaviour.enabled = false;
         }
 
         private void View_OnRestartButtonClicked()
         {
-            throw new NotImplementedException();
+            var restarted = _interactionBehaviour.Restart();
+
+            if (restarted)
+            {
+                _viewModel.DisplayRestartLevelButton = false;
+                _viewModel.SetChanged();
+            }
         }
 
         private void View_OnNextLevelButtonClicked()
         {
-            throw new NotImplementedException();
+            if (!_interactionBehaviour.IsLevelCompleted())
+            {
+                return;
+            }
+
+            if (!HasNextLevel())
+            {
+                return;
+            }
+
+            _gameStateManager.SwitchToState(new GameplayState(_levelIndex + 1));
         }
 
         private void PauseHud_OnMainMenuClicked()
@@ -94,6 +146,8 @@ namespace Kukumberman.Polyoshapes.UI
 
         private void PauseHud_OnResumeClicked()
         {
+            _interactionBehaviour.enabled = _lastInteractionState;
+
             UnsubscribeFromPauseHud();
 
             _hudManager.HideAdditional<PauseHudMediator>();
@@ -108,6 +162,25 @@ namespace Kukumberman.Polyoshapes.UI
 
                 _pauseHud = null;
             }
+        }
+
+        private bool HasNextLevel()
+        {
+            var nextLevelIndex = _levelIndex + 1;
+
+            var validIndex = nextLevelIndex < _levelCollection.Items.Count;
+            if (!validIndex)
+            {
+                return false;
+            }
+
+            var level = _levelCollection.Items[nextLevelIndex];
+            if (level.Items.Count == 0)
+            {
+                return false;
+            }
+
+            return true;
         }
     }
 }

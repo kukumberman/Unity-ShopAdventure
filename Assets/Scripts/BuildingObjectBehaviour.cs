@@ -19,6 +19,9 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
     private Tween _tweenRotate;
     private Tween _tweenPosition;
 
+    private int _cachedRotationIndex;
+    private Vector3 _cachedPosition;
+
     public Vector3 WorldPosition
     {
         get => _origin.position;
@@ -161,5 +164,25 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
         position.z -= halfCellSize + CellSize * pivotY;
 
         return position;
+    }
+
+    public void CachePositionAndRotation()
+    {
+        _cachedRotationIndex = RotationIndex;
+        _cachedPosition = WorldPosition;
+    }
+
+    public void RestorePositionAndPotation()
+    {
+        if (RotationIndex != _cachedRotationIndex)
+        {
+            RotationIndex = _cachedRotationIndex;
+            UpdateRotation(true);
+        }
+
+        if (WorldPosition != _cachedPosition)
+        {
+            TweenSnapPosition(_cachedPosition);
+        }
     }
 }

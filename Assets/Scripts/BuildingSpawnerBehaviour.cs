@@ -146,6 +146,7 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
 
                 if (!_interaction.DoBoxCast(building, true))
                 {
+                    building.CachePositionAndRotation();
                     break;
                 }
             }
@@ -170,6 +171,7 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
 
             var building = CreateBuildingFromStaticItem(itemCollection.Items[i]);
             building.WorldPosition = position;
+            building.CachePositionAndRotation();
         }
     }
 

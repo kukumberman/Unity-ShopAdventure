@@ -1,0 +1,31 @@
+#btn-pause {
+    position: absolute;
+    left: 50px;
+    top: 50px;
+}
+
+#btn-level-next {
+    position: absolute;
+    right: 50px;
+    bottom: 100px;
+    transition-property: right;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out-sine;
+}
+
+#btn-level-next.hidden {
+    right: -200px;
+}
+
+#btn-restart {
+    position: absolute;
+    top: 50px;
+    right: 50px;
+    transition-property: top;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out-sine;
+}
+
+#btn-restart.hidden {
+    top: -200px;
+}

@@ -49,6 +49,9 @@ namespace Kukumberman.Polyoshapes.UI
         protected override void OnModelChanged(GameplayHudModel model)
         {
             _labelLevelNumber.text = string.Format("Level {0}", model.LevelIndex + 1);
+
+            _btnNextLevel.EnableInClassList("hidden", !model.DisplayNextLevelButton);
+            _btnRestart.EnableInClassList("hidden", !model.DisplayRestartLevelButton);
         }
 
         private void BtnPause_clicked(ClickEvent evt)

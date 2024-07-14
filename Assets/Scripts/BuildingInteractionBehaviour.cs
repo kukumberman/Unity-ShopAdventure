@@ -1,7 +1,11 @@
+using System;
 using UnityEngine;
 
 public sealed class BuildingInteractionBehaviour : MonoBehaviour
 {
+    public event Action OnLevelCompleted;
+    public event Action OnSelected;
+
     [SerializeField]
     private float _verticalOffset = 1;
 
@@ -37,6 +41,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     private ReactiveValue<bool> _mouseInsidePolygon = new(false);
 
     private Collider[] _collidersBuffer = new Collider[5];
+
+    private bool _restartAllowed;
 
 #if UNITY_EDITOR
     private void OnDrawGizmos()
@@ -89,6 +95,9 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
     {
         _isPlacementAllowed.OnChanged -= IsPlacementAllowed_OnChanged;
         _mouseInsidePolygon.OnChanged -= MouseInsidePolygon_OnChanged;
+
+        _draggedBuilding = null;
+        _restartAllowed = false;
     }
 
     private void Start()
@@ -189,6 +198,9 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             OnSelect(_draggedBuilding);
 
             Debug.Log("selected");
+
+            _restartAllowed = true;
+            OnSelected.SafeInvoke();
         }
         else if (_draggedBuilding != null)
         {
@@ -205,13 +217,16 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
                 if (added)
                 {
                     _draggedBuilding.DynamicItemId = addedItem.Id;
-
-                    CheckForCompletion();
                 }
 
                 OnDeselect(_draggedBuilding, added);
                 _draggedBuilding = null;
                 Debug.Log("deselected");
+
+                if (IsLevelCompleted())
+                {
+                    OnLevelCompleted.SafeInvoke();
+                }
             }
         }
     }
@@ -426,10 +441,48 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         return false;
     }
 
-    private void CheckForCompletion()
+    public bool Restart()
     {
-        var full = _inventoryView.Inventory.IsFull();
+        Debug.Assert(_draggedBuilding == null);
 
-        Debug.Log($"todo: CheckForCompletion, full: ({full})");
+        if (!_restartAllowed)
+        {
+            return false;
+        }
+
+        _restartAllowed = false;
+
+        _inventoryView.Inventory.Clear();
+
+        // todo: Dima is lazy to fix
+        var buildings = FindObjectsOfType<BuildingObjectBehaviour>();
+
+        foreach (var building in buildings)
+        {
+            building.RestorePositionAndPotation();
+        }
+
+        return true;
+    }
+
+    public bool IsLevelCompleted()
+    {
+        // todo: Dima is lazy to fix
+        var buildings = FindObjectsOfType<BuildingObjectBehaviour>();
+
+        foreach (var building in buildings)
+        {
+            if (building.DynamicItemId == null)
+            {
+                return false;
+            }
+        }
+
+        if (!_inventoryView.Inventory.IsFull())
+        {
+            return false;
+        }
+
+        return true;
     }
 }
