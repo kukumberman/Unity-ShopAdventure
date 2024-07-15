@@ -139,6 +139,11 @@ public sealed class TileContourGeneratorBehaviour : MonoBehaviour
             {
                 meshCollider.sharedMesh = _combinedMesh;
             }
+
+            if (_combinedMeshFilter.TryGetComponent<MeshRenderer>(out var meshRenderer))
+            {
+                meshRenderer.sharedMaterial = _material;
+            }
         }
         else
         {

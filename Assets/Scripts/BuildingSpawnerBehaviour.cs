@@ -32,6 +32,10 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
     [SerializeField]
     private Color _gizmoSphereColor;
 
+    [Header("Visual")]
+    [SerializeField]
+    private Material[] _materials;
+
     private List<BuildingObjectBehaviour> _buildings = new();
 
     private void OnDrawGizmosSelected()
@@ -151,6 +155,8 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
                 }
             }
         }
+
+        UpdateMaterial();
     }
 
     public void Spawn(InventoryItemCollectionScriptableObject itemCollection)
@@ -173,6 +179,8 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
             building.WorldPosition = position;
             building.CachePositionAndRotation();
         }
+
+        UpdateMaterial();
     }
 
     private BuildingObjectBehaviour CreateBuildingFromStaticItem(
@@ -190,6 +198,25 @@ public sealed class BuildingSpawnerBehaviour : MonoBehaviour
         _buildings.Add(building);
 
         return building;
+    }
+
+    private void UpdateMaterial()
+    {
+        if (_materials.Length == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _buildings.Count; i++)
+        {
+            var j = i % _materials.Length;
+
+            var meshRenderer = _buildings[i].GetComponentInChildren<MeshRenderer>();
+            if (meshRenderer != null)
+            {
+                meshRenderer.material = _materials[j];
+            }
+        }
     }
 }
 

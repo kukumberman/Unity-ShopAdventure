@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 public sealed class ShapeMeshGeneratorBehaviour : MonoBehaviour
 {
@@ -101,10 +103,14 @@ public sealed class ShapeMeshGeneratorBehaviour : MonoBehaviour
 
         if (_dynamicMaterial != null)
         {
-            _dynamicMaterial.mainTextureScale = new Vector2(
-                _shape.Width * 0.5f,
-                _shape.Height * 0.5f
-            );
+            var textureScale = new Vector2(_shape.Width * 0.5f, _shape.Height * 0.5f);
+
+            _dynamicMaterial.mainTextureScale = textureScale;
+
+            if (GraphicsSettings.renderPipelineAsset is UniversalRenderPipelineAsset)
+            {
+                _dynamicMaterial.SetVector("_TextureScale", textureScale);
+            }
         }
 
         _generatedMesh = _meshGenerator.GenerateFromShape(_shape);
