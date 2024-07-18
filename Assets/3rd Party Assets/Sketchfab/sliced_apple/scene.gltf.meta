@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: b1411d85adb636d4882cd1bc7a0dcb5d
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Apple_Bake
+    second: {fileID: 2100000, guid: 812c62a400585514888569da99b0d6f9, type: 2}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: aecd2106718f2444db3ca21345da2cef, type: 3}
+  reverseAxis: 0
+  renderPipeline: 0

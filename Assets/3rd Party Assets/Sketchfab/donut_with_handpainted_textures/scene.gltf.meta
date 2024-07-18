@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 1a71605e8f761744a9323a237a1676b5
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Donut.001
+    second: {fileID: 2100000, guid: c4a1466ce504ba34dbde0e8f3cde9bd7, type: 2}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: aecd2106718f2444db3ca21345da2cef, type: 3}
+  reverseAxis: 0
+  renderPipeline: 0

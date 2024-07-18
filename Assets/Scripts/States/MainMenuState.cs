@@ -28,8 +28,13 @@ namespace Kukumberman.Polyoshapes.States
         [Inject]
         private ScreenTransitionBehaviour _screenTransition;
 
+        [Inject]
+        private LevelPropVisualBehaviour _levelPropVisual;
+
         public override async Task Initialize()
         {
+            _levelPropVisual.ShowNext();
+
             _screenTransition.ToOpaqueImmediately();
 
             _hudManager.ShowAdditional<MainMenuHudMediator>();
