@@ -117,7 +117,9 @@ namespace Kukumberman.Polyoshapes.UI
 
         private void BtnComplete_clicked()
         {
-            _coroutine = _document.StartCoroutine(MyCoroutineToZeroOpacity());
+            OnCompleted.SafeInvoke();
+
+            //_coroutine = _document.StartCoroutine(MyCoroutineToZeroOpacity());
         }
 
         private IEnumerator MyCoroutineToFullOpacity()

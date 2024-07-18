@@ -32,7 +32,7 @@ namespace Kukumberman.Polyoshapes.UI
         private HudManager _hudManager;
 
         [Inject]
-        private GameStateManager _gameStateManager;
+        private GameStateManagerAsync _gameStateManager;
 
         [Inject]
         private BuildingInteractionBehaviour _interactionBehaviour;
@@ -162,12 +162,14 @@ namespace Kukumberman.Polyoshapes.UI
                 return;
             }
 
-            _gameStateManager.SwitchToState(new GameplayState(_levelIndex + 1));
+            var task = _gameStateManager.SwitchToStateAsync(new GameplayState(_levelIndex + 1));
+            TaskUtility.Forget(task);
         }
 
         private void PauseHud_OnMainMenuClicked()
         {
-            _gameStateManager.SwitchToState(new MainMenuState());
+            var task = _gameStateManager.SwitchToStateAsync(new MainMenuState());
+            TaskUtility.Forget(task);
         }
 
         private void PauseHud_OnResumeClicked()

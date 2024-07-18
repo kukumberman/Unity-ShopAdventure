@@ -19,9 +19,6 @@ namespace Kukumberman.Polyoshapes.States
         private Context _context;
 
         [Inject]
-        private GameStateManager _gameStateManager;
-
-        [Inject]
         private PolyoshapesGameConfigScriptableObject _gameConfig;
 
         public override void Initialize()
@@ -40,11 +37,15 @@ namespace Kukumberman.Polyoshapes.States
                 hudFactory.Bind(typeof(IPauseHudView), () => new PauseHudViewUITK());
             }
 
+            var gameStateManager = new GameStateManagerAsync();
+
             _context.Install(hudManager);
+            _context.Install(gameStateManager);
             _context.ApplyInstall();
 
             var nextState = GetNextState();
-            _gameStateManager.SwitchToState(nextState);
+            var task = gameStateManager.SwitchToStateAsync(nextState);
+            TaskUtility.Forget(task);
         }
 
         public override void Dispose()
@@ -52,7 +53,7 @@ namespace Kukumberman.Polyoshapes.States
             //
         }
 
-        private GameState GetNextState()
+        private GameStateAsync GetNextState()
         {
             if (!_game.OverrideInitialState)
             {

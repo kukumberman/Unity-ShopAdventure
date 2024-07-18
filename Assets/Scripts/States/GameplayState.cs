@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Game.Managers;
 using Game.States;
 using Injection;
@@ -6,7 +7,7 @@ using Kukumberman.Polyoshapes.UI;
 
 namespace Kukumberman.Polyoshapes.States
 {
-    public sealed class GameplayState : GameState
+    public sealed class GameplayState : GameStateAsync
     {
         [Inject]
         private CameraBehaviour _cameraBehaviour;
@@ -23,6 +24,9 @@ namespace Kukumberman.Polyoshapes.States
         [Inject]
         private HudManager _hudManager;
 
+        [Inject]
+        private ScreenTransitionBehaviour _screenTransition;
+
         private readonly int _levelIndex;
 
         public GameplayState(int levelIndex)
@@ -30,8 +34,10 @@ namespace Kukumberman.Polyoshapes.States
             _levelIndex = levelIndex;
         }
 
-        public override void Initialize()
+        public override async Task Initialize()
         {
+            _screenTransition.ToOpaqueImmediately();
+
             _hudManager.ShowAdditional(new GameplayHudMediator(_levelIndex));
 
             _cameraBehaviour.SwitchToPoint(StateType.Gameplay);
@@ -41,10 +47,15 @@ namespace Kukumberman.Polyoshapes.States
             _inventoryBehaviour.Create();
 
             _interactionBehaviour.enabled = true;
+
+            await _screenTransition.ToTransparentAsync();
+            _screenTransition.SetNextTexture();
         }
 
-        public override void Dispose()
+        public override async Task Dispose()
         {
+            await _screenTransition.ToOpaqueAsync();
+
             _inventoryBehaviour.Clear();
 
             _interactionBehaviour.enabled = false;

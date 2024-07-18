@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Game.Managers;
 using Game.States;
 using Injection;
@@ -7,7 +8,7 @@ using Kukumberman.Polyoshapes.UI;
 
 namespace Kukumberman.Polyoshapes.States
 {
-    public sealed class MainMenuState : GameState
+    public sealed class MainMenuState : GameStateAsync
     {
         [Inject]
         private PolyoshapesStartBehaviour _game;
@@ -24,8 +25,13 @@ namespace Kukumberman.Polyoshapes.States
         [Inject]
         private HudManager _hudManager;
 
-        public override void Initialize()
+        [Inject]
+        private ScreenTransitionBehaviour _screenTransition;
+
+        public override async Task Initialize()
         {
+            _screenTransition.ToOpaqueImmediately();
+
             _hudManager.ShowAdditional<MainMenuHudMediator>();
 
             _cameraBehaviour.SwitchToPoint(StateType.MainMenu);
@@ -35,10 +41,15 @@ namespace Kukumberman.Polyoshapes.States
             _inventoryBehaviour.SetLevel(level);
             _inventoryBehaviour.Create();
             _inventoryBehaviour.RandomizeInventory();
+
+            await _screenTransition.ToTransparentAsync();
+            _screenTransition.SetNextTexture();
         }
 
-        public override void Dispose()
+        public override async Task Dispose()
         {
+            await _screenTransition.ToOpaqueAsync();
+
             _hudManager.HideAdditional<MainMenuHudMediator>();
 
             _inventoryBehaviour.Clear();

@@ -41,7 +41,7 @@ namespace Kukumberman.Polyoshapes.UI
     public sealed class MainMenuHudMediator : Mediator<IMainMenuHudView>
     {
         [Inject]
-        private GameStateManager _gameStateManager;
+        private GameStateManagerAsync _gameStateManager;
 
         [Inject]
         private PolyoshapesGameConfigScriptableObject _gameConfig;
@@ -137,7 +137,8 @@ namespace Kukumberman.Polyoshapes.UI
                 return;
             }
 
-            _gameStateManager.SwitchToState(new GameplayState(levelIndex));
+            var task = _gameStateManager.SwitchToStateAsync(new GameplayState(levelIndex));
+            TaskUtility.Forget(task);
         }
 
         private void View_OnPreviousPageClicked()
