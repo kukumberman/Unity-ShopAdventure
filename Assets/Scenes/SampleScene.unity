@@ -1293,6 +1293,7 @@ MonoBehaviour:
     WorldSize: {x: 1, y: 1}
     Pivot: {x: 0.5, y: 0.5}
     Resolution: {x: 1, y: 1}
+    Mode: 0
   _shapeScriptableObject: {fileID: 0}
 --- !u!64 &862022806
 MeshCollider:
@@ -3694,6 +3695,7 @@ GameObject:
   - component: {fileID: 2009483478}
   - component: {fileID: 2009483477}
   - component: {fileID: 2009483480}
+  - component: {fileID: 2009483481}
   m_Layer: 4
   m_Name: Plane
   m_TagString: Untagged
@@ -3761,7 +3763,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.01, z: 0}
-  m_LocalScale: {x: 5, y: 1, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -3788,6 +3790,28 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2009483481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2009483475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ae63cea447c1134f854c85f44f8c255, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _generateOnStart: 1
+  _regenerateInUpdate: 0
+  _meshFilter: {fileID: 2009483478}
+  _meshCollider: {fileID: 2009483480}
+  _meshGenerator:
+    WorldSize: {x: 100, y: 100}
+    Pivot: {x: 0.5, y: 0.5}
+    Resolution: {x: 2, y: 2}
+    Mode: 1
+  _shapeScriptableObject: {fileID: 0}
 --- !u!1 &2036191402 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6703885965669814754, guid: 896b81ef2efddc5429cdca683fed05af, type: 3}

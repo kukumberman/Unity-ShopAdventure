@@ -68,7 +68,14 @@ public sealed class ShapeMeshGeneratorBehaviour : MonoBehaviour
     {
         CleanupMesh();
 
-        GenerateMeshFromShape();
+        if (_shape != null)
+        {
+            GenerateMeshFromShape();
+        }
+        else
+        {
+            _generatedMesh = _meshGenerator.Generate();
+        }
 
         _meshFilter.sharedMesh = _generatedMesh;
 
