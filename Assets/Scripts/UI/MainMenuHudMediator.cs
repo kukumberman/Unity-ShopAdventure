@@ -25,6 +25,9 @@ namespace Kukumberman.Polyoshapes.UI
 
         public int VisibleLevelCount;
         public LevelButtonVisualElementModel[] LevelButtonModels;
+
+        public int MaterialIndex;
+        public int MaterialsCount;
     }
 
     public interface IMainMenuHudView : IHudWithModel<MainMenuHudModel>
@@ -36,6 +39,8 @@ namespace Kukumberman.Polyoshapes.UI
         event Action OnPreviousPageClicked;
         event Action OnNextPageClicked;
         event Action OnBackButtonClicked;
+
+        event Action<int> OnMaterialButtonClicked;
     }
 
     public sealed class MainMenuHudMediator : Mediator<IMainMenuHudView>
@@ -51,6 +56,9 @@ namespace Kukumberman.Polyoshapes.UI
 
         [Inject]
         private PolyoshapesGameModel _gameModel;
+
+        [Inject]
+        private LevelVisualBehaviour _levelVisual;
 
         private MainMenuHudModel _viewModel;
 
@@ -71,6 +79,7 @@ namespace Kukumberman.Polyoshapes.UI
             _view.OnPreviousPageClicked += View_OnPreviousPageClicked;
             _view.OnNextPageClicked += View_OnNextPageClicked;
             _view.OnBackButtonClicked += View_OnBackButtonClicked;
+            _view.OnMaterialButtonClicked += View_OnMaterialButtonClicked;
 
             _viewModel = new MainMenuHudModel()
             {
@@ -81,6 +90,8 @@ namespace Kukumberman.Polyoshapes.UI
                 PageCount = _pagination.GetPageCount(),
                 VisibleLevelCount = 0,
                 LevelButtonModels = new LevelButtonVisualElementModel[_pagination.PageSize],
+                MaterialIndex = _gameModel.IndexOfSelectedMaterial,
+                MaterialsCount = _levelVisual.Count,
             };
 
             for (int i = 0; i < _viewModel.LevelButtonModels.Length; i++)
@@ -102,6 +113,7 @@ namespace Kukumberman.Polyoshapes.UI
             _view.OnPreviousPageClicked -= View_OnPreviousPageClicked;
             _view.OnNextPageClicked -= View_OnNextPageClicked;
             _view.OnBackButtonClicked -= View_OnBackButtonClicked;
+            _view.OnMaterialButtonClicked -= View_OnMaterialButtonClicked;
         }
 
         private void View_OnPlayButtonClicked()
@@ -168,6 +180,17 @@ namespace Kukumberman.Polyoshapes.UI
         private void View_OnBackButtonClicked()
         {
             _viewModel.CurrentState = MainMenuHudModel.State.Menu;
+            _viewModel.SetChanged();
+        }
+
+        private void View_OnMaterialButtonClicked(int index)
+        {
+            _levelVisual.SetCurrentIndex(index);
+
+            _gameModel.IndexOfSelectedMaterial = _levelVisual.CurrentIndex;
+            _gameModel.Save();
+
+            _viewModel.MaterialIndex = _levelVisual.CurrentIndex;
             _viewModel.SetChanged();
         }
 

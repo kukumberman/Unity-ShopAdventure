@@ -18,7 +18,9 @@ namespace Kukumberman.Polyoshapes.UI
         public event Action OnPreviousPageClicked;
         public event Action OnNextPageClicked;
         public event Action OnBackButtonClicked;
+        public event Action<int> OnMaterialButtonClicked;
 
+        private VisualElement _veMaterialCollection;
         private VisualElement _veMenuButtons;
         private Button _btnPlay;
         private Button _btnCredits;
@@ -32,6 +34,7 @@ namespace Kukumberman.Polyoshapes.UI
         private Label _labelPageNumber;
 
         private List<LevelButtonVisualElement> _levelButtons = new();
+        private List<LevelButtonVisualElement> _materialButtons = new();
 
         private List<VisualElement> _gifElements = new();
         private HashSet<VisualElement> _activeGifElements = new();
@@ -47,6 +50,7 @@ namespace Kukumberman.Polyoshapes.UI
 
             _uxmlLevelButton = resourceMap["UXMLTemplate_LevelButton"] as VisualTreeAsset;
 
+            _veMaterialCollection = this.Q<VisualElement>("ve-material-collection");
             _veMenuButtons = this.Q<VisualElement>("ve-menu-buttons");
             _btnPlay = this.Q<Button>("btn-play");
             _btnCredits = this.Q<Button>("btn-credits");
@@ -59,6 +63,7 @@ namespace Kukumberman.Polyoshapes.UI
             _btnBack = this.Q<Button>("btn-back");
             _labelPageNumber = this.Q<Label>("label-page-number");
 
+            Debug.Assert(_veMaterialCollection != null);
             Debug.Assert(_veMenuButtons != null);
             Debug.Assert(_btnPlay != null);
             Debug.Assert(_btnCredits != null);
@@ -104,6 +109,7 @@ namespace Kukumberman.Polyoshapes.UI
             _btnNextPage.clicked -= BtnNextPage_clicked;
             _btnBack.clicked -= BtnBack_clicked;
 
+            _veMaterialCollection = null;
             _veMenuButtons = null;
             _btnPlay = null;
             _btnCredits = null;
@@ -132,6 +138,7 @@ namespace Kukumberman.Polyoshapes.UI
             for (int i = 0; i < model.LevelButtonModels.Length; i++)
             {
                 var levelButton = _uxmlLevelButton.Instantiate()[0] as LevelButtonVisualElement;
+                levelButton.AddToClassList("size-v1");
 
                 levelButton.RegisterCallback<ClickEvent>(ClickEventHandler);
 
@@ -139,6 +146,25 @@ namespace Kukumberman.Polyoshapes.UI
 
                 _veLevelCollection.Add(levelButton);
                 _levelButtons.Add(levelButton);
+            }
+
+            _veMaterialCollection.Clear();
+
+            for (int i = 0; i < model.MaterialsCount; i++)
+            {
+                var materialButton = _uxmlLevelButton.Instantiate()[0] as LevelButtonVisualElement;
+                materialButton.AddToClassList("size-v2");
+
+                materialButton.RegisterCallback<ClickEvent>(MaterialButtonClickEventHandler);
+
+                materialButton.Model = new LevelButtonVisualElementModel
+                {
+                    CurrentState = LevelButtonVisualElementModel.State.Default,
+                    LevelIndex = i,
+                };
+
+                _veMaterialCollection.Add(materialButton);
+                _materialButtons.Add(materialButton);
             }
         }
 
@@ -165,6 +191,22 @@ namespace Kukumberman.Polyoshapes.UI
                 ? PickingMode.Position
                 : PickingMode.Ignore;
             _btnNextPage.pickingMode = hasNextPage ? PickingMode.Position : PickingMode.Ignore;
+
+            for (int i = 0; i < _materialButtons.Count; i++)
+            {
+                var materialButton = _materialButtons[i];
+
+                var newState =
+                    i == model.MaterialIndex
+                        ? LevelButtonVisualElementModel.State.Completed
+                        : LevelButtonVisualElementModel.State.Default;
+
+                if (materialButton.Model.CurrentState != newState)
+                {
+                    materialButton.Model.CurrentState = newState;
+                    materialButton.Model.SetChanged();
+                }
+            }
         }
 
         private void BtnPlay_clicked()
@@ -195,6 +237,15 @@ namespace Kukumberman.Polyoshapes.UI
         private void BtnBack_clicked()
         {
             OnBackButtonClicked.SafeInvoke();
+        }
+
+        private void MaterialButtonClickEventHandler(ClickEvent evt)
+        {
+            var element = evt.currentTarget as LevelButtonVisualElement;
+
+            var materialIndex = element.Model.LevelIndex;
+
+            OnMaterialButtonClicked.SafeInvoke(materialIndex);
         }
 
         private void ClickEventHandler(ClickEvent evt)

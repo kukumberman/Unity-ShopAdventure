@@ -21,6 +21,9 @@ namespace Kukumberman.Polyoshapes.States
         [Inject]
         private PolyoshapesGameConfigScriptableObject _gameConfig;
 
+        [Inject]
+        private LevelVisualBehaviour _levelVisual;
+
         public override void Initialize()
         {
             var gameModel = GameModel.Load<PolyoshapesGameModel>(_gameConfig.Config);
@@ -46,6 +49,8 @@ namespace Kukumberman.Polyoshapes.States
             var nextState = GetNextState();
             var task = gameStateManager.SwitchToStateAsync(nextState);
             TaskUtility.Forget(task);
+
+            _levelVisual.SetCurrentIndex(gameModel.IndexOfSelectedMaterial);
         }
 
         public override void Dispose()

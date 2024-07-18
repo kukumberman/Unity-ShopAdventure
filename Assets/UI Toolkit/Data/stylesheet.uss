@@ -95,9 +95,17 @@
     opacity: 1;
 }
 
-.level-button {
+.level-button.size-v1 {
     width: 125px;
     height: 125px;
+}
+
+.level-button.size-v2 {
+    width: 100px;
+    height: 100px;
+}
+
+.level-button {
     padding: 10px;
     scale: 1;
     transition-property: scale;
@@ -109,8 +117,15 @@
     scale: 1.1;
 }
 
-.level-button Label {
+.level-button.size-v1 Label {
     font-size: 80px;
+}
+
+.level-button.size-v2 Label {
+    font-size: 65px;
+}
+
+.level-button Label {
     color: white;
     transition-property: color;
     transition-duration: var(--hover-duration);
@@ -133,11 +148,19 @@
 }
 
 .level-button-corner-image {
-    width: 50px;
-    height: 50px;
     position: absolute;
     right: -10px;
     bottom: -10px;
+}
+
+.level-button.size-v1 .level-button-corner-image {
+    width: 50px;
+    height: 50px;
+}
+
+.level-button.size-v2 .level-button-corner-image {
+    width: 40px;
+    height: 40px;
 }
 
 .disclaimer-animated-opacity {
