@@ -100,7 +100,6 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         _mouseInsidePolygon.OnChanged -= MouseInsidePolygon_OnChanged;
 
         _draggedBuilding = null;
-        _restartAllowed = false;
     }
 
     private void Start()
@@ -475,6 +474,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         foreach (var building in buildings)
         {
             building.RestorePositionAndPotation();
+            building.DynamicItemId = null;
         }
 
         return true;
