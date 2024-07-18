@@ -371,7 +371,6 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         _previousMouseGridPosition = Vector2Int.zero;
 
         _mouseInsidePolygon.SetValueWithoutNotify(false);
-        _isPlacementAllowed.SetValueWithoutNotify(false);
     }
 
     private bool BoxCastObstacleIntersection(
