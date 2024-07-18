@@ -46,10 +46,10 @@ namespace Kukumberman.Polyoshapes.States
             _inventoryBehaviour.SetLevel(level);
             _inventoryBehaviour.Create();
 
-            _interactionBehaviour.enabled = true;
-
             await _screenTransition.ToTransparentAsync();
             _screenTransition.SetNextTexture();
+
+            _interactionBehaviour.enabled = true;
         }
 
         public override async Task Dispose()

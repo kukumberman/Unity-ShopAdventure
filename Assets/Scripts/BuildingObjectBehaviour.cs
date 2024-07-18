@@ -4,6 +4,7 @@ using PrimeTween;
 public sealed class BuildingObjectBehaviour : MonoBehaviour
 {
     public static int ColliderLayer = 4;
+    public static int LayerScreenSpaceOutline = 7;
 
     public static float CellSize;
 
@@ -23,6 +24,9 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
 
     private int _cachedRotationIndex;
     private Vector3 _cachedPosition;
+
+    private MeshRenderer _meshRenderer;
+    private MaterialPropertyBlock _materialPropertyBlock;
 
     public Vector3 WorldPosition
     {
@@ -45,6 +49,8 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
     private void Awake()
     {
         _origin = transform;
+        _meshRenderer = GetComponentInChildren<MeshRenderer>();
+        _materialPropertyBlock = new MaterialPropertyBlock();
     }
 
     [ContextMenu(nameof(CreatePivots))]
@@ -185,5 +191,16 @@ public sealed class BuildingObjectBehaviour : MonoBehaviour
         {
             TweenSnapPosition(_cachedPosition);
         }
+    }
+
+    public void HighlightBody(bool active)
+    {
+        _materialPropertyBlock.SetColor("_TintColor", active ? Color.red : Color.white);
+        _meshRenderer.SetPropertyBlock(_materialPropertyBlock);
+    }
+
+    public void HighlightOutline(bool active)
+    {
+        _meshRenderer.gameObject.layer = active ? LayerScreenSpaceOutline : 0;
     }
 }

@@ -147,7 +147,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private void IsPlacementAllowed_OnChanged(bool value)
     {
-        Debug.Log($"todo: change highlight color of building for state ({value})");
+        //Debug.Log($"todo: change highlight color of building for state ({value})");
+        _draggedBuilding.HighlightBody(!value);
     }
 
     private void MouseInsidePolygon_OnChanged(bool value)
@@ -200,7 +201,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
             OnSelect(_draggedBuilding);
 
-            Debug.Log("selected");
+            //Debug.Log("selected");
 
             _restartAllowed = true;
             OnSelected.SafeInvoke();
@@ -222,12 +223,15 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
                     _draggedBuilding.DynamicItemId = addedItem.Id;
                 }
 
+                var tempBuilding = _draggedBuilding;
+
                 OnDeselect(_draggedBuilding, added);
                 _draggedBuilding = null;
-                Debug.Log("deselected");
+                //Debug.Log("deselected");
 
                 if (IsLevelCompleted())
                 {
+                    tempBuilding.HighlightOutline(false);
                     OnLevelCompleted.SafeInvoke();
                 }
             }
@@ -330,12 +334,14 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private void OnEnter(BuildingObjectBehaviour building)
     {
-        Debug.Log($"Enter: {building.name}");
+        building.HighlightOutline(true);
+        //Debug.Log($"Enter: {building.name}");
     }
 
     private void OnExit(BuildingObjectBehaviour building)
     {
-        Debug.Log($"Exit: {building.name}");
+        building.HighlightOutline(false);
+        //Debug.Log($"Exit: {building.name}");
     }
 
     private void OnSelect(BuildingObjectBehaviour building)

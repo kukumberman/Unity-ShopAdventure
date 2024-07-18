@@ -15,8 +15,9 @@ MonoBehaviour:
   debugShaders:
     debugReplacementPS: {fileID: 4800000, guid: cf852408f2e174538bcd9b7fda1c5ae7, type: 3}
     hdrDebugViewPS: {fileID: 4800000, guid: 573620ae32aec764abd4d728906d2587, type: 3}
-  m_RendererFeatures: []
-  m_RendererFeatureMap: 
+  m_RendererFeatures:
+  - {fileID: 5167233993207341231}
+  m_RendererFeatureMap: af60728cf0b3b547
   m_UseNativeRenderPass: 0
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   xrSystemData: {fileID: 11400000, guid: 60e1133243b97e347b653163a8c01b64, type: 2}
@@ -55,3 +56,26 @@ MonoBehaviour:
   m_CopyDepthMode: 1
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 1
+--- !u!114 &5167233993207341231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9aed83547093541439ec59c0085f5c72, type: 3}
+  m_Name: MyOutlineFeature
+  m_EditorClassIdentifier: 
+  m_Active: 1
+  _settings:
+    RenderSceneView: 0
+    LayerToRender:
+      serializedVersion: 2
+      m_Bits: 128
+    OverrideMaterial: {fileID: 2100000, guid: a32955d7b6602f647a88e77962963b71, type: 2}
+    RenderMaterial: {fileID: 2100000, guid: c4328d31462bddc428e5c6c71d8698c1, type: 2}
+    Downsample: 2
+    MaskOrder: 300
+    OutlineOrder: 550
