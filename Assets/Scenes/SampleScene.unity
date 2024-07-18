@@ -2206,13 +2206,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _materials:
+  - {fileID: 2100000, guid: 7869423387a885e429f4075f54bedc5d, type: 2}
+  - {fileID: 2100000, guid: c46b6ccde7ad5d34ba0e2ccc771bb5a9, type: 2}
   - {fileID: 2100000, guid: c0e67b0159d63294cb17cba4676e7cb8, type: 2}
   - {fileID: 2100000, guid: 58c433897dd08354f8649e471b63ad6f, type: 2}
   - {fileID: 2100000, guid: fc428d9eebca0004e8ee49892dd04dbe, type: 2}
   - {fileID: 2100000, guid: d371ffc2a6ad871408164472559bfae6, type: 2}
   - {fileID: 2100000, guid: b19ed7d6ebc314842912522bf4b88a34, type: 2}
-  - {fileID: 2100000, guid: 7869423387a885e429f4075f54bedc5d, type: 2}
-  - {fileID: 2100000, guid: c46b6ccde7ad5d34ba0e2ccc771bb5a9, type: 2}
   _meshRenderer: {fileID: 2009483477}
 --- !u!4 &1331137689
 Transform:
