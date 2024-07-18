@@ -90,6 +90,8 @@ namespace Kukumberman.Polyoshapes.UI
                 element.RegisterCallback<MouseEnterEvent>(MouseEnterEventHandler);
                 PlayGif(element);
             }
+
+            _btnCredits.style.display = DisplayStyle.None;
         }
 
         protected override void OnDisable()
