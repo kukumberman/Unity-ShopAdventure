@@ -86,10 +86,18 @@ namespace Kukumberman.Polyoshapes.UI
                     );
                 }
             );
+
+            PolyoshapesUI.RegisterSoundClassNamesForElement(_btnComplete);
+
+            VisualElementAudioUtility.RegisterSoundOnClickEvent(_btnComplete);
+            VisualElementAudioUtility.RegisterSoundOnMouseEnterEvent(_btnComplete);
         }
 
         protected override void OnDisable()
         {
+            VisualElementAudioUtility.UnregisterSoundOnClickEvent(_btnComplete);
+            VisualElementAudioUtility.UnregisterSoundOnMouseEnterEvent(_btnComplete);
+
             if (_tweenMonkey.isAlive)
             {
                 _tweenMonkey.Stop();

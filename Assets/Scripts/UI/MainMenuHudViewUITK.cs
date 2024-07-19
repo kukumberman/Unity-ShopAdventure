@@ -97,10 +97,22 @@ namespace Kukumberman.Polyoshapes.UI
             }
 
             _btnCredits.style.display = DisplayStyle.None;
+
+            PolyoshapesUI.RegisterSoundClassNamesForElements(
+                _btnPlay,
+                _btnCredits,
+                _btnQuit,
+                _btnPreviousPage,
+                _btnNextPage,
+                _btnBack
+            );
         }
 
         protected override void OnDisable()
         {
+            VisualElementAudioUtility.RootUnregisterSoundOnClickEvent(this);
+            VisualElementAudioUtility.RootUnregisterSoundOnMouseEnterEvent(this);
+
             _btnPlay.clicked -= BtnPlay_clicked;
             _btnCredits.clicked -= BtnCredits_clicked;
             _btnQuit.clicked -= BtnQuit_clicked;
@@ -146,6 +158,8 @@ namespace Kukumberman.Polyoshapes.UI
 
                 _veLevelCollection.Add(levelButton);
                 _levelButtons.Add(levelButton);
+
+                PolyoshapesUI.RegisterSoundClassNamesForElement(levelButton);
             }
 
             _veMaterialCollection.Clear();
@@ -165,7 +179,12 @@ namespace Kukumberman.Polyoshapes.UI
 
                 _veMaterialCollection.Add(materialButton);
                 _materialButtons.Add(materialButton);
+
+                PolyoshapesUI.RegisterSoundClassNamesForElement(materialButton);
             }
+
+            VisualElementAudioUtility.RootRegisterSoundOnClickEvent(this);
+            VisualElementAudioUtility.RootRegisterSoundOnMouseEnterEvent(this);
         }
 
         protected override void OnModelChanged(MainMenuHudModel model)

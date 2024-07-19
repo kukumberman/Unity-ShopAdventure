@@ -46,10 +46,18 @@ namespace Kukumberman.Polyoshapes.UI
             _veEmoji.AddToClassList(kEmojiClassNameHidden);
 
             _gifStorage = UnityEngine.Object.FindObjectOfType<UnityGifStorage>();
+
+            PolyoshapesUI.RegisterSoundClassNamesForElements(_btnPause, _btnRestart, _btnNextLevel);
+
+            VisualElementAudioUtility.RootRegisterSoundOnClickEvent(this);
+            VisualElementAudioUtility.RootRegisterSoundOnMouseEnterEvent(this);
         }
 
         protected override void OnDisable()
         {
+            VisualElementAudioUtility.RootUnregisterSoundOnClickEvent(this);
+            VisualElementAudioUtility.RootUnregisterSoundOnMouseEnterEvent(this);
+
             if (_coroutine != null)
             {
                 _gifStorage.StopCoroutine(_coroutine);

@@ -49,6 +49,9 @@ namespace Kukumberman.Polyoshapes.UI
         [Inject]
         private Timer _timer;
 
+        [Inject]
+        private AudioManager _audioManager;
+
         private GameplayHudModel _viewModel;
 
         private PauseHudMediator _pauseHud;
@@ -113,6 +116,7 @@ namespace Kukumberman.Polyoshapes.UI
 
             _view.ShowLevelCompletedEmoji();
             PlayParticleSystem();
+            PlayLevelCompletedSound();
 
             var level = _levelCollection.Items[_levelIndex];
             if (!_gameModel.CompletedLevels.Contains(level.Id))
@@ -217,6 +221,7 @@ namespace Kukumberman.Polyoshapes.UI
             {
                 _view.ShowLevelCompletedEmoji();
                 PlayParticleSystem();
+                PlayLevelCompletedSound();
             }
         }
 
@@ -237,6 +242,11 @@ namespace Kukumberman.Polyoshapes.UI
             }
 
             particleSystem.Play();
+        }
+
+        private void PlayLevelCompletedSound()
+        {
+            _audioManager.PlaySoundAudioClipById("level-completed");
         }
     }
 }

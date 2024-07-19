@@ -30,7 +30,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="ve-logo" style="position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Design/logo.png?fileID=21300000&amp;guid=afad4cff46f11b747a6012f851438cc2&amp;type=3#logo&quot;); width: 800px; height: 400px; right: 0; transform-origin: center;">
             <ui:VisualElement name="face-with-tears-of-joy_1f602_128px_fx" class="gif-hoverable-anim emoji-hoverable" style="width: 111px; height: 111px; left: 138px; position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Emojis/face-with-tears-of-joy_1f602.png?fileID=21300000&amp;guid=48337fbfe5614ce4085f7f3d4ba12e7c&amp;type=3#face-with-tears-of-joy_1f602&quot;); top: 133px; rotate: -5deg;" />
-            <ui:VisualElement name="clown-face_1f921_128px_fx" class="gif-hoverable-anim emoji-hoverable" style="width: 111px; height: 111px; left: 537px; position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Emojis/clown-face_1f921.png?fileID=21300000&amp;guid=414724aeacafddd4b92c85264b5bdd78&amp;type=3#clown-face_1f921&quot;); top: 155px; rotate: 10deg;" />
+            <ui:VisualElement name="clown-face_1f921_128px_fx" class="gif-hoverable-anim emoji-hoverable sound-on-mouse-enter clown-mouse-enter" style="width: 111px; height: 111px; left: 537px; position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Emojis/clown-face_1f921.png?fileID=21300000&amp;guid=414724aeacafddd4b92c85264b5bdd78&amp;type=3#clown-face_1f921&quot;); top: 155px; rotate: 10deg;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

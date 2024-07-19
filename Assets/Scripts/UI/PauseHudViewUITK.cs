@@ -23,10 +23,18 @@ namespace Kukumberman.Polyoshapes.UI
 
             _btnResume.clicked += BtnResume_clicked;
             _btnMainMenu.clicked += BtnMainMenu_clicked;
+
+            PolyoshapesUI.RegisterSoundClassNamesForElements(_btnResume, _btnMainMenu);
+
+            VisualElementAudioUtility.RootRegisterSoundOnClickEvent(this);
+            VisualElementAudioUtility.RootRegisterSoundOnMouseEnterEvent(this);
         }
 
         protected override void OnDisable()
         {
+            VisualElementAudioUtility.RootUnregisterSoundOnClickEvent(this);
+            VisualElementAudioUtility.RootUnregisterSoundOnMouseEnterEvent(this);
+
             _btnResume = null;
             _btnMainMenu = null;
         }

@@ -47,6 +47,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private bool _restartAllowed;
 
+    private AudioManager _audioManager;
+
 #if UNITY_EDITOR
     private void OnDrawGizmos()
     {
@@ -104,6 +106,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
 
     private void Start()
     {
+        _audioManager = FindObjectOfType<AudioManager>();
         _planePosition = new Vector3(0, 0, 0);
         _plane = new Plane(Vector3.up, _planePosition);
     }
@@ -127,6 +130,7 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
             {
                 _draggedBuilding.RotationIndex += 1;
                 _draggedBuilding.UpdateRotation(true);
+                PlaySound("building-object-rotated");
             }
 
             HandleMouseMovement();
@@ -354,6 +358,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         snappedPosition.y = GetVerticalPositionY(false);
 
         _targetPosition = snappedPosition;
+
+        PlaySound("building-object-selected");
     }
 
     private void OnDeselect(BuildingObjectBehaviour building, bool insideInventory)
@@ -370,6 +376,8 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         _previousMouseGridPosition = Vector2Int.zero;
 
         _mouseInsidePolygon.SetValueWithoutNotify(false);
+
+        PlaySound("building-object-deselected");
     }
 
     private bool BoxCastObstacleIntersection(
@@ -499,5 +507,13 @@ public sealed class BuildingInteractionBehaviour : MonoBehaviour
         }
 
         return true;
+    }
+
+    private void PlaySound(string id)
+    {
+        if (_audioManager != null)
+        {
+            _audioManager.PlaySoundAudioClipById(id);
+        }
     }
 }
