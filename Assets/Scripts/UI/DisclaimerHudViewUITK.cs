@@ -138,6 +138,9 @@ namespace Kukumberman.Polyoshapes.UI
 
             var lengthExceptLast = _elementsToHide.Count - 1;
 
+            var lastElement = _elementsToHide[lengthExceptLast];
+            lastElement.visible = false;
+
             for (int i = 0; i < lengthExceptLast; i++)
             {
                 yield return wait;
@@ -148,7 +151,8 @@ namespace Kukumberman.Polyoshapes.UI
 
             yield return new WaitForSeconds(_duration);
 
-            _elementsToHide[lengthExceptLast].style.opacity = fullOpacity;
+            lastElement.visible = true;
+            lastElement.style.opacity = fullOpacity;
         }
 
         private IEnumerator MyCoroutineToZeroOpacity()
