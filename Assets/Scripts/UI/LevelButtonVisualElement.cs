@@ -40,5 +40,13 @@ public sealed class LevelButtonVisualElement : VisualElementWithModel<LevelButto
         _labelLevelNumber.style.display = locked ? DisplayStyle.None : DisplayStyle.Flex;
         _veIconLocked.style.display = locked ? DisplayStyle.Flex : DisplayStyle.None;
         _veIconCompleted.style.display = completed ? DisplayStyle.Flex : DisplayStyle.None;
+
+        pickingMode = locked ? PickingMode.Ignore : PickingMode.Position;
+        VisualElementUtility.TraverseChildren(this, UpdateChildrenPickingMode);
+    }
+
+    private void UpdateChildrenPickingMode(VisualElement children)
+    {
+        children.pickingMode = pickingMode;
     }
 }

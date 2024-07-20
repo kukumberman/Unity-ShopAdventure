@@ -19,7 +19,7 @@ public static class VisualElementAudioUtility
 
     public static void RootRegisterSoundOnMouseEnterEvent(VisualElement root)
     {
-        TraverseChildren(
+        VisualElementUtility.TraverseChildren(
             root,
             (element) =>
             {
@@ -33,7 +33,7 @@ public static class VisualElementAudioUtility
 
     public static void RootRegisterSoundOnClickEvent(VisualElement root)
     {
-        TraverseChildren(
+        VisualElementUtility.TraverseChildren(
             root,
             (element) =>
             {
@@ -47,33 +47,12 @@ public static class VisualElementAudioUtility
 
     public static void RootUnregisterSoundOnMouseEnterEvent(VisualElement root)
     {
-        TraverseChildren(root, UnregisterSoundOnMouseEnterEvent);
+        VisualElementUtility.TraverseChildren(root, UnregisterSoundOnMouseEnterEvent);
     }
 
     public static void RootUnregisterSoundOnClickEvent(VisualElement root)
     {
-        TraverseChildren(root, UnregisterSoundOnClickEvent);
-    }
-
-    private static void TraverseChildren(VisualElement root, Action<VisualElement> callback)
-    {
-        var queue = new Queue<VisualElement>();
-
-        queue.Enqueue(root);
-
-        while (queue.Count > 0)
-        {
-            var element = queue.Dequeue();
-
-            var children = element.Children() as List<VisualElement>;
-
-            foreach (var child in children)
-            {
-                queue.Enqueue(child);
-            }
-
-            callback(element);
-        }
+        VisualElementUtility.TraverseChildren(root, UnregisterSoundOnClickEvent);
     }
 
     public static void RegisterSoundOnMouseEnterEvent(VisualElement element)
@@ -155,6 +134,30 @@ public static class VisualElementAudioUtility
         var audioManager = Context.Current.Get<AudioManager>();
 
         audioManager.PlaySoundAudioClipById(id);
+    }
+}
+
+public static class VisualElementUtility
+{
+    public static void TraverseChildren(VisualElement root, Action<VisualElement> callback)
+    {
+        var queue = new Queue<VisualElement>();
+
+        queue.Enqueue(root);
+
+        while (queue.Count > 0)
+        {
+            var element = queue.Dequeue();
+
+            var children = element.Children() as List<VisualElement>;
+
+            foreach (var child in children)
+            {
+                queue.Enqueue(child);
+            }
+
+            callback(element);
+        }
     }
 }
 
