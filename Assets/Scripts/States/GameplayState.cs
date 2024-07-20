@@ -27,6 +27,9 @@ namespace Kukumberman.Polyoshapes.States
         [Inject]
         private ScreenTransitionBehaviour _screenTransition;
 
+        [Inject]
+        private AudioManager _audioManager;
+
         private readonly int _levelIndex;
 
         public GameplayState(int levelIndex)
@@ -36,6 +39,8 @@ namespace Kukumberman.Polyoshapes.States
 
         public override async Task Initialize()
         {
+            _audioManager.PlayMusicIfNotPlaying();
+
             _screenTransition.ToOpaqueImmediately();
 
             _hudManager.ShowAdditional(new GameplayHudMediator(_levelIndex));

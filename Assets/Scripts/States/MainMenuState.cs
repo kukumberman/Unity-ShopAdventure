@@ -31,8 +31,13 @@ namespace Kukumberman.Polyoshapes.States
         [Inject]
         private LevelPropVisualBehaviour _levelPropVisual;
 
+        [Inject]
+        private AudioManager _audioManager;
+
         public override async Task Initialize()
         {
+            _audioManager.CrossFadeToNextMusic();
+
             _levelPropVisual.ShowNext();
 
             _screenTransition.ToOpaqueImmediately();
