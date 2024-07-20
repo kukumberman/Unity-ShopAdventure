@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Core;
 using Game.Core;
 using Game.Core.UI;
@@ -182,7 +183,8 @@ namespace Kukumberman.Polyoshapes.UI
 
             UnsubscribeFromPauseHud();
 
-            _hudManager.HideAdditional<PauseHudMediator>();
+            // Dima: delayed call to play click sound (otherwise subscribed sound event is not called)
+            _audioManager.StartCoroutine(HidePauseHud());
         }
 
         private void UnsubscribeFromPauseHud()
@@ -247,6 +249,13 @@ namespace Kukumberman.Polyoshapes.UI
         private void PlayLevelCompletedSound()
         {
             _audioManager.PlaySoundAudioClipById("level-completed");
+        }
+
+        private IEnumerator HidePauseHud()
+        {
+            yield return null;
+
+            _hudManager.HideAdditional<PauseHudMediator>();
         }
     }
 }
