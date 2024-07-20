@@ -132,7 +132,7 @@ public static class VisualElementAudioUtility
         HandleSoundEvent(element, kClassNameSoundOnClick);
     }
 
-    private static void HandleSoundEvent(VisualElement element, string className)
+    public static void HandleSoundEvent(VisualElement element, string className)
     {
         var classList = element.GetClasses() as List<string>;
 

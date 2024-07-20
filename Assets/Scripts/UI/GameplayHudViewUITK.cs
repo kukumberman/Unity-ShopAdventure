@@ -49,14 +49,12 @@ namespace Kukumberman.Polyoshapes.UI
 
             PolyoshapesUI.RegisterSoundClassNamesForElements(_btnPause, _btnRestart, _btnNextLevel);
 
-            VisualElementAudioUtility.RootRegisterSoundOnClickEvent(this);
-            VisualElementAudioUtility.RootRegisterSoundOnMouseEnterEvent(this);
+            VisualElementAudioUtilityV2.RegisterEvents(_btnPause, _btnRestart, _btnNextLevel);
         }
 
         protected override void OnDisable()
         {
-            VisualElementAudioUtility.RootUnregisterSoundOnClickEvent(this);
-            VisualElementAudioUtility.RootUnregisterSoundOnMouseEnterEvent(this);
+            VisualElementAudioUtilityV2.UnregisterEvents(_btnPause, _btnRestart, _btnNextLevel);
 
             if (_coroutine != null)
             {
