@@ -19,6 +19,7 @@ namespace Kukumberman.Polyoshapes.UI
         public event Action OnNextPageClicked;
         public event Action OnBackButtonClicked;
         public event Action<int> OnMaterialButtonClicked;
+        public event Action OnCreditsBackButtonClicked;
 
         private VisualElement _veMaterialCollection;
         private VisualElement _veMenuButtons;
@@ -33,6 +34,10 @@ namespace Kukumberman.Polyoshapes.UI
         private Button _btnBack;
         private Label _labelPageNumber;
 
+        private VisualElement _veCredits;
+        private VisualElement _veCreditsCollection;
+        private Button _btnCreditsBack;
+
         private List<LevelButtonVisualElement> _levelButtons = new();
         private List<LevelButtonVisualElement> _materialButtons = new();
 
@@ -43,12 +48,14 @@ namespace Kukumberman.Polyoshapes.UI
         private UIDocument _document;
 
         private VisualTreeAsset _uxmlLevelButton;
+        private VisualTreeAsset _uxmlCreditsElement;
 
         protected override void OnEnable()
         {
             var resourceMap = Context.Current.Get<PolyoshapesStartBehaviour>().ResourceMap;
 
             _uxmlLevelButton = resourceMap["UXMLTemplate_LevelButton"] as VisualTreeAsset;
+            _uxmlCreditsElement = resourceMap["UXMLTemplate_CreditsElement"] as VisualTreeAsset;
 
             _veMaterialCollection = this.Q<VisualElement>("ve-material-collection");
             _veMenuButtons = this.Q<VisualElement>("ve-menu-buttons");
@@ -63,6 +70,10 @@ namespace Kukumberman.Polyoshapes.UI
             _btnBack = this.Q<Button>("btn-back");
             _labelPageNumber = this.Q<Label>("label-page-number");
 
+            _veCredits = this.Q<VisualElement>("ve-credits");
+            _veCreditsCollection = this.Q<VisualElement>("ve-credits-collection");
+            _btnCreditsBack = this.Q<Button>("btn-credits-back");
+
             Debug.Assert(_veMaterialCollection != null);
             Debug.Assert(_veMenuButtons != null);
             Debug.Assert(_btnPlay != null);
@@ -76,6 +87,10 @@ namespace Kukumberman.Polyoshapes.UI
             Debug.Assert(_btnBack != null);
             Debug.Assert(_labelPageNumber != null);
 
+            Debug.Assert(_veCredits != null);
+            Debug.Assert(_veCreditsCollection != null);
+            Debug.Assert(_btnCreditsBack != null);
+
             _btnPlay.clicked += BtnPlay_clicked;
             _btnCredits.clicked += BtnCredits_clicked;
             _btnQuit.clicked += BtnQuit_clicked;
@@ -83,6 +98,8 @@ namespace Kukumberman.Polyoshapes.UI
             _btnPreviousPage.clicked += BtnPreviousPage_clicked;
             _btnNextPage.clicked += BtnNextPage_clicked;
             _btnBack.clicked += BtnBack_clicked;
+
+            _btnCreditsBack.clicked += BtnCreditsBack_clicked;
 
             this.Query<VisualElement>(className: "gif-hoverable-anim").ToList(_gifElements);
 
@@ -96,15 +113,14 @@ namespace Kukumberman.Polyoshapes.UI
                 PlayGif(element);
             }
 
-            _btnCredits.style.display = DisplayStyle.None;
-
             PolyoshapesUI.RegisterSoundClassNamesForElements(
                 _btnPlay,
                 _btnCredits,
                 _btnQuit,
                 _btnPreviousPage,
                 _btnNextPage,
-                _btnBack
+                _btnBack,
+                _btnCreditsBack
             );
         }
 
@@ -121,6 +137,8 @@ namespace Kukumberman.Polyoshapes.UI
             _btnNextPage.clicked -= BtnNextPage_clicked;
             _btnBack.clicked -= BtnBack_clicked;
 
+            _btnCreditsBack.clicked -= BtnCreditsBack_clicked;
+
             _veMaterialCollection = null;
             _veMenuButtons = null;
             _btnPlay = null;
@@ -133,6 +151,10 @@ namespace Kukumberman.Polyoshapes.UI
             _btnNextPage = null;
             _btnBack = null;
             _labelPageNumber = null;
+
+            _veCredits = null;
+            _veCreditsCollection = null;
+            _btnCreditsBack = null;
         }
 
         protected override void OnApplyModel(MainMenuHudModel model)
@@ -183,6 +205,15 @@ namespace Kukumberman.Polyoshapes.UI
                 PolyoshapesUI.RegisterSoundClassNamesForElement(materialButton);
             }
 
+            _veCreditsCollection.Clear();
+
+            for (int i = 0; i < model.CreditsElementModels.Length; i++)
+            {
+                var element = _uxmlCreditsElement.Instantiate()[0] as CreditsItemVisualElement;
+                element.Model = model.CreditsElementModels[i];
+                _veCreditsCollection.Add(element);
+            }
+
             VisualElementAudioUtility.RootRegisterSoundOnClickEvent(this);
             VisualElementAudioUtility.RootRegisterSoundOnMouseEnterEvent(this);
         }
@@ -197,6 +228,16 @@ namespace Kukumberman.Polyoshapes.UI
                 "hidden",
                 model.CurrentState != MainMenuHudModel.State.LevelSelection
             );
+
+            _veMaterialCollection.style.display =
+                model.CurrentState == MainMenuHudModel.State.Credits
+                    ? DisplayStyle.None
+                    : DisplayStyle.Flex;
+
+            _veCredits.style.display =
+                model.CurrentState == MainMenuHudModel.State.Credits
+                    ? DisplayStyle.Flex
+                    : DisplayStyle.None;
 
             _labelPageNumber.text = string.Format("{0}/{1}", model.PageIndex + 1, model.PageCount);
 
@@ -256,6 +297,11 @@ namespace Kukumberman.Polyoshapes.UI
         private void BtnBack_clicked()
         {
             OnBackButtonClicked.SafeInvoke();
+        }
+
+        private void BtnCreditsBack_clicked()
+        {
+            OnCreditsBackButtonClicked.SafeInvoke();
         }
 
         private void MaterialButtonClickEventHandler(ClickEvent evt)

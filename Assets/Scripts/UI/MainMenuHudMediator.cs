@@ -15,6 +15,7 @@ namespace Kukumberman.Polyoshapes.UI
         {
             Menu,
             LevelSelection,
+            Credits,
         }
 
         public State CurrentState;
@@ -28,6 +29,8 @@ namespace Kukumberman.Polyoshapes.UI
 
         public int MaterialIndex;
         public int MaterialsCount;
+
+        public CreditsItemVisualElementModel[] CreditsElementModels;
     }
 
     public interface IMainMenuHudView : IHudWithModel<MainMenuHudModel>
@@ -41,6 +44,8 @@ namespace Kukumberman.Polyoshapes.UI
         event Action OnBackButtonClicked;
 
         event Action<int> OnMaterialButtonClicked;
+
+        event Action OnCreditsBackButtonClicked;
     }
 
     public sealed class MainMenuHudMediator : Mediator<IMainMenuHudView>
@@ -80,6 +85,7 @@ namespace Kukumberman.Polyoshapes.UI
             _view.OnNextPageClicked += View_OnNextPageClicked;
             _view.OnBackButtonClicked += View_OnBackButtonClicked;
             _view.OnMaterialButtonClicked += View_OnMaterialButtonClicked;
+            _view.OnCreditsBackButtonClicked += View_OnCreditsBackButtonClicked;
 
             _viewModel = new MainMenuHudModel()
             {
@@ -92,6 +98,20 @@ namespace Kukumberman.Polyoshapes.UI
                 LevelButtonModels = new LevelButtonVisualElementModel[_pagination.PageSize],
                 MaterialIndex = _gameModel.IndexOfSelectedMaterial,
                 MaterialsCount = _levelVisual.Count,
+                CreditsElementModels = new CreditsItemVisualElementModel[]
+                {
+                    // todo: place inside config
+                    new CreditsItemVisualElementModel()
+                    {
+                        Position = "Generalist Programmer",
+                        Name = "Dima Pepino"
+                    },
+                    new CreditsItemVisualElementModel()
+                    {
+                        Position = "Music Composer",
+                        Name = "AEA"
+                    },
+                }
             };
 
             for (int i = 0; i < _viewModel.LevelButtonModels.Length; i++)
@@ -114,6 +134,7 @@ namespace Kukumberman.Polyoshapes.UI
             _view.OnNextPageClicked -= View_OnNextPageClicked;
             _view.OnBackButtonClicked -= View_OnBackButtonClicked;
             _view.OnMaterialButtonClicked -= View_OnMaterialButtonClicked;
+            _view.OnCreditsBackButtonClicked -= View_OnCreditsBackButtonClicked;
         }
 
         private void View_OnPlayButtonClicked()
@@ -126,7 +147,8 @@ namespace Kukumberman.Polyoshapes.UI
 
         private void View_OnCreditsButtonClicked()
         {
-            throw new NotImplementedException();
+            _viewModel.CurrentState = MainMenuHudModel.State.Credits;
+            _viewModel.SetChanged();
         }
 
         private void View_OnQuitButtonClicked()
@@ -191,6 +213,12 @@ namespace Kukumberman.Polyoshapes.UI
             _gameModel.Save();
 
             _viewModel.MaterialIndex = _levelVisual.CurrentIndex;
+            _viewModel.SetChanged();
+        }
+
+        private void View_OnCreditsBackButtonClicked()
+        {
+            _viewModel.CurrentState = MainMenuHudModel.State.Menu;
             _viewModel.SetChanged();
         }
 

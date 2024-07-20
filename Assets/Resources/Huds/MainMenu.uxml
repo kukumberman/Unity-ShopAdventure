@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:Template name="UXMLTemplate_LevelButton" src="project://database/Assets/UI%20Toolkit/Data/UXMLTemplate_LevelButton.uxml?fileID=9197481963319205126&amp;guid=19bf539029ac3c241ac95aa522686ac9&amp;type=3#UXMLTemplate_LevelButton" />
+    <ui:Template name="UXMLTemplate_CreditsElement" src="project://database/Assets/UI%20Toolkit/Data/UXMLTemplate_CreditsElement.uxml?fileID=9197481963319205126&amp;guid=e3cfedac3ef192749b2e4457cedbe716&amp;type=3#UXMLTemplate_CreditsElement" />
     <Style src="project://database/Assets/UI%20Toolkit/Data/stylesheet.uss?fileID=7433441132597879392&amp;guid=9d553ab3eaff0534d9b03efdd9115029&amp;type=3#stylesheet" />
     <ui:VisualElement style="flex-grow: 1; width: 100%; height: 100%;">
         <ui:VisualElement name="ve-menu-buttons">
@@ -27,6 +28,16 @@
         <ui:VisualElement name="ve-material-collection" style="position: absolute; right: 50px; bottom: 50px; flex-direction: row;">
             <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
             <ui:Instance template="UXMLTemplate_LevelButton" name="UXMLTemplate_LevelButton" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ve-credits" style="position: absolute; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5);">
+            <ui:VisualElement style="align-items: center; justify-content: center; top: 50%; translate: 0 -50%;">
+                <ui:Label tabindex="-1" text="CREDITS" picking-mode="Ignore" class="label-fredoka menu-button label-text-shadow" style="width: 500px; -unity-text-align: middle-center;" />
+                <ui:VisualElement name="ve-credits-collection">
+                    <ui:Instance template="UXMLTemplate_CreditsElement" name="UXMLTemplate_CreditsElement" />
+                    <ui:Instance template="UXMLTemplate_CreditsElement" name="UXMLTemplate_CreditsElement" />
+                </ui:VisualElement>
+                <ui:Button text="BACK" name="btn-credits-back" class="menu-button label-text-shadow label-fredoka" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="ve-logo" style="position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Design/logo.png?fileID=21300000&amp;guid=afad4cff46f11b747a6012f851438cc2&amp;type=3#logo&quot;); width: 800px; height: 400px; right: 0; transform-origin: center;">
             <ui:VisualElement name="face-with-tears-of-joy_1f602_128px_fx" class="gif-hoverable-anim emoji-hoverable" style="width: 111px; height: 111px; left: 138px; position: absolute; background-image: url(&quot;project://database/Assets/ResourcesStatic/Sprites/Emojis/face-with-tears-of-joy_1f602.png?fileID=21300000&amp;guid=48337fbfe5614ce4085f7f3d4ba12e7c&amp;type=3#face-with-tears-of-joy_1f602&quot;); top: 133px; rotate: -5deg;" />

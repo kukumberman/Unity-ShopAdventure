@@ -714,6 +714,8 @@ MonoBehaviour:
     _serializedList:
     - Key: UXMLTemplate_LevelButton
       Value: {fileID: 9197481963319205126, guid: 19bf539029ac3c241ac95aa522686ac9, type: 3}
+    - Key: UXMLTemplate_CreditsElement
+      Value: {fileID: 9197481963319205126, guid: e3cfedac3ef192749b2e4457cedbe716, type: 3}
     - Key: Level Particle System
       Value: {fileID: 6576395080321365491}
 --- !u!4 &447209936
